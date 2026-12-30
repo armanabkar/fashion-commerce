@@ -43,14 +43,14 @@ const Label = ({
   );
 
   const labelClasses = clsx(
-    "flex items-center rounded-full border bg-white/70 p-1 text-xs font-semibold text-black backdrop-blur-md",
-    "dark:border-neutral-800 dark:bg-black/70 dark:text-white"
+    "flex items-center rounded-full border bg-white/70 p-1 text-xs font-semibold text-neutral-900 backdrop-blur-md",
+    "dark:border-neutral-800 dark:bg-black/70 dark:text-neutral-100"
   );
 
   return (
     <div className={containerClasses}>
       <div className={labelClasses}>
-        <h3 className="mr-4 flex-grow pl-2 line-clamp-2 leading-none tracking-tight">
+        <h3 className="mr-4 flex-grow pl-2 line-clamp-2 text-xs font-semibold leading-tight tracking-tight">
           {title}
         </h3>
         <Price

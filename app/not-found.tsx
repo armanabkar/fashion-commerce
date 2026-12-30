@@ -14,16 +14,20 @@ import Link from "next/link";
  */
 export default function NotFound() {
   return (
-    <div className="h-screen text-center mt-24">
-      <h1 className="text-xl font-medium inline-block border-r border-gray-500/50 pr-4 mr-4">
-        404
-      </h1>
-      <div className="inline-block">
-        <h2>This page could not be found.</h2>
+    <div className="mx-auto flex min-h-[60vh] max-w-screen-md flex-col items-center justify-center px-4 text-center">
+      <div className="flex items-center gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">404</h1>
+        <span className="h-8 w-px bg-neutral-300 dark:bg-neutral-700" />
+        <h2 className="text-lg font-medium text-neutral-600 dark:text-neutral-300">
+          This page could not be found.
+        </h2>
       </div>
-      <p className="text-neutral-500 underline-offset-4 hover:text-black hover:underline dark:text-neutral-400 dark:hover:text-neutral-300 mt-4">
-        <Link href="/">Return Home</Link>
-      </p>
+      <Link
+        href="/"
+        className="mt-6 text-sm font-medium text-blue-600 underline-offset-4 hover:underline"
+      >
+        Return Home
+      </Link>
     </div>
   );
 }

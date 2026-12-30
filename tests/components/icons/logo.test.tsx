@@ -1,8 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterAll } from "vitest";
 import LogoIcon from "@/components/icons/logo";
 
 vi.stubEnv("SITE_NAME", "Test Site");
+
+afterAll(() => {
+  vi.unstubAllEnvs();
+});
 
 describe("LogoIcon Component", () => {
   it("renders the SVG element with default attributes", () => {

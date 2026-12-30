@@ -1,6 +1,7 @@
 import clsx from "clsx";
+import type { ComponentProps } from "react";
 
-function Grid({ children, className, ...rest }: React.ComponentProps<"ul">) {
+function Grid({ children, className, ...rest }: ComponentProps<"ul">) {
   return (
     <ul className={clsx("grid grid-flow-row gap-4", className)} {...rest}>
       {children}
@@ -8,7 +9,7 @@ function Grid({ children, className, ...rest }: React.ComponentProps<"ul">) {
   );
 }
 
-function GridItem({ children, className, ...rest }: React.ComponentProps<"li">) {
+function GridItem({ children, className, ...rest }: ComponentProps<"li">) {
   return (
     <li className={clsx("aspect-square transition-opacity", className)} {...rest}>
       {children}

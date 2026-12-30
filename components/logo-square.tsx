@@ -26,7 +26,7 @@ export default function LogoSquare({
 
   return (
     <div
-      className={`${sizeClassName} flex flex-none items-center justify-center border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-black`}
+      className={`${sizeClassName} flex flex-none items-center justify-center border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black`}
     >
       <LogoIcon className={iconSizeClassName} />
     </div>

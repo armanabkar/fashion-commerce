@@ -1,11 +1,13 @@
 import clsx from "clsx";
 import Image from "next/image";
 import Label from "../label";
+import type { ComponentProps } from "react";
 
 export function GridTileImage({
   interactive = true,
   isActive,
   label,
+  className,
   ...imageProps
 }: {
   interactive?: boolean;
@@ -16,7 +18,7 @@ export function GridTileImage({
     currencyCode: string;
     position?: "bottom" | "center";
   };
-} & React.ComponentProps<typeof Image>) {
+} & ComponentProps<typeof Image>) {
   return (
     <div
       className={clsx(
@@ -31,10 +33,14 @@ export function GridTileImage({
       {imageProps.src ? (
         // eslint-disable-next-line jsx-a11y/alt-text -- `alt` is inherited from `props`, which is being enforced with TypeScript
         <Image
-          className={clsx("relative h-full w-full object-contain", {
-            "transition duration-300 ease-in-out group-hover:scale-105":
-              interactive,
-          })}
+          className={clsx(
+            "relative h-full w-full object-contain",
+            {
+              "transition duration-300 ease-in-out group-hover:scale-105":
+                interactive,
+            },
+            className
+          )}
           {...imageProps}
         />
       ) : null}

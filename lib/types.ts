@@ -88,36 +88,12 @@ export type Page = {
   updatedAt: string;
 };
 
-export type Image = {
-  url: string;
-  altText: string;
-  width: number;
-  height: number;
-};
-
 export type MerchandiseSearchParams = {
   [key: string]: string;
-};
-
-export type Route = {
-  url: string;
-  lastModified: string;
 };
 
 export type Combination = {
   id: string;
   availableForSale: boolean;
   [key: string]: string | boolean; // ie. { color: 'Red', size: 'Large', ... }
-};
-
-export type ProductState = {
-  [key: string]: string;
-} & {
-  image?: string;
-};
-
-export type ProductContextType = {
-  state: ProductState;
-  updateOption: (name: string, value: string) => ProductState;
-  updateImage: (index: string) => ProductState;
 };

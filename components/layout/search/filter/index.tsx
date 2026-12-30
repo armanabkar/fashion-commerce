@@ -9,8 +9,8 @@ export type PathFilterItem = { title: string; path: string };
 function FilterItemList({ list }: { list: ListItem[] }) {
   return (
     <>
-      {list.map((item: ListItem, i) => (
-        <FilterItem key={i} item={item} />
+      {list.map((item: ListItem) => (
+        <FilterItem key={item.title} item={item} />
       ))}
     </>
   );
@@ -25,9 +25,9 @@ export default function FilterList({
 }) {
   return (
     <>
-      <nav>
+      <nav aria-label={title}>
         {title ? (
-          <h3 className="hidden text-xs text-neutral-500 md:block dark:text-neutral-400">
+          <h3 className="hidden text-xs font-semibold uppercase tracking-wider text-neutral-500 md:block dark:text-neutral-400">
             {title}
           </h3>
         ) : null}

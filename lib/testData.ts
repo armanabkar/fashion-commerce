@@ -1,4 +1,6 @@
-import { Cart, Menu, Product } from "./types";
+import { DEFAULT_OPTION } from "./constants";
+import type { SortFilterItem } from "./constants";
+import type { Menu, Page, Product } from "./types";
 
 export const products: Product[] = [
   {
@@ -15,7 +17,7 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
@@ -32,7 +34,7 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
@@ -49,7 +51,7 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
@@ -66,14 +68,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "5",
     title: "Acme Baby Cap",
     featuredImage: "/images/1-1.webp",
-    handle: "Acme-Baby-Cap",
+    handle: "Acme-Baby-Cap-2",
     price: "10",
     currencyCode: "USD",
     availableForSale: true,
@@ -83,14 +85,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "6",
     title: "Acme Mug",
     featuredImage: "/images/6.webp",
-    handle: "Acme-Mug",
+    handle: "Acme-Mug-2",
     price: "15",
     currencyCode: "USD",
     availableForSale: true,
@@ -100,14 +102,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "7",
     title: "Acme Hoodie",
     featuredImage: "/images/5.webp",
-    handle: "Acme-Hoodie",
+    handle: "Acme-Hoodie-2",
     price: "50",
     currencyCode: "USD",
     availableForSale: true,
@@ -117,14 +119,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "8",
     title: "Acme Baby Onesie",
     featuredImage: "/images/2.webp",
-    handle: "Acme-Baby-Onesie",
+    handle: "Acme-Baby-Onesie-2",
     price: "10",
     currencyCode: "USD",
     availableForSale: true,
@@ -134,14 +136,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "9",
     title: "Acme Baby Cap",
     featuredImage: "/images/1-1.webp",
-    handle: "Acme-Baby-Cap",
+    handle: "Acme-Baby-Cap-3",
     price: "10",
     currencyCode: "USD",
     availableForSale: true,
@@ -151,14 +153,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "10",
     title: "Acme Mug",
     featuredImage: "/images/6.webp",
-    handle: "Acme-Mug",
+    handle: "Acme-Mug-3",
     price: "15",
     currencyCode: "USD",
     availableForSale: true,
@@ -168,14 +170,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "11",
     title: "Acme Hoodie",
     featuredImage: "/images/5.webp",
-    handle: "Acme-Hoodie",
+    handle: "Acme-Hoodie-3",
     price: "50",
     currencyCode: "USD",
     availableForSale: true,
@@ -185,14 +187,14 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
     id: "12",
     title: "Acme Baby Onesie",
     featuredImage: "/images/2.webp",
-    handle: "Acme-Baby-Onesie",
+    handle: "Acme-Baby-Onesie-3",
     price: "10",
     currencyCode: "USD",
     availableForSale: true,
@@ -202,7 +204,7 @@ export const products: Product[] = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
 ];
@@ -216,9 +218,11 @@ export const menu: Menu[] = [
   { title: "FAQ", path: "/frequently-asked-questions" },
 ];
 
-export const pages = [
+export const pages: Array<Page & { path: string }> = [
   {
     title: "About",
+    id: "page-about",
+    handle: "about",
     path: "about",
     seo: {
       title: "About",
@@ -228,11 +232,13 @@ export const pages = [
     body: "<p>This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront.</p><p>Support for real-world commerce features including:</p><ul><li>Out of stocks</li><li>Order history</li><li>Order status</li><li>Cross variant / option availability (aka. Amazon style)</li><li>Hidden products</li><li>Dynamically driven content and features via Shopify (ie. collections, menus, pages, etc.)</li><li>Seamless and secure checkout via Shopify Checkout</li><li>And more!</li></ul><p>This template also allows us to highlight newer Next.js features including:</p><ul><li>Next.js App Router</li><li>Optimized for SEO using Next.js's Metadata</li><li>React Server Components (RSCs) and Suspense</li><li>Server Actions for mutations</li><li>Edge runtime</li><li>New Next.js 13 fetching and caching paradigms</li><li>Dynamic OG images</li><li>Styling with Tailwind CSS</li><li>Automatic light/dark mode based on system settings</li><li>And more!</li></ul>",
     bodySummary:
       "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
-    createdAt: "2024/05/01",
-    updatedAt: "2024/05/01",
+    createdAt: "2024-05-01T00:00:00.000Z",
+    updatedAt: "2024-05-01T00:00:00.000Z",
   },
   {
     title: "Terms & Conditions",
+    id: "page-terms-conditions",
+    handle: "terms-conditions",
     path: "terms-conditions",
     seo: {
       title: "Terms & Conditions",
@@ -242,11 +248,13 @@ export const pages = [
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
       "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
-    createdAt: "2024/05/01",
-    updatedAt: "2024/05/01",
+    createdAt: "2024-05-01T00:00:00.000Z",
+    updatedAt: "2024-05-01T00:00:00.000Z",
   },
   {
     title: "Shipping & Return Policy",
+    id: "page-shipping-return-policy",
+    handle: "shipping-return-policy",
     path: "shipping-return-policy",
     seo: {
       title: "Shipping & Return Policy",
@@ -256,11 +264,13 @@ export const pages = [
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
       "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
-    createdAt: "2024/05/01",
-    updatedAt: "2024/05/01",
+    createdAt: "2024-05-01T00:00:00.000Z",
+    updatedAt: "2024-05-01T00:00:00.000Z",
   },
   {
     title: "Privacy Policy",
+    id: "page-privacy-policy",
+    handle: "privacy-policy",
     path: "privacy-policy",
     seo: {
       title: "Privacy Policy",
@@ -270,11 +280,13 @@ export const pages = [
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
       "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
-    createdAt: "2024/05/01",
-    updatedAt: "2024/05/01",
+    createdAt: "2024-05-01T00:00:00.000Z",
+    updatedAt: "2024-05-01T00:00:00.000Z",
   },
   {
     title: "Frequently Asked Questions",
+    id: "page-frequently-asked-questions",
+    handle: "frequently-asked-questions",
     path: "frequently-asked-questions",
     seo: {
       title: "Frequently Asked Questions",
@@ -284,12 +296,12 @@ export const pages = [
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
       "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
-    createdAt: "2024/05/01",
-    updatedAt: "2024/05/01",
+    createdAt: "2024-05-01T00:00:00.000Z",
+    updatedAt: "2024-05-01T00:00:00.000Z",
   },
 ];
 
-export const product = {
+export const product: Product = {
   id: "1",
   title: "Acme Baby Cap",
   featuredImage: "/images/1-1.webp",
@@ -385,10 +397,10 @@ export const product = {
     },
   ],
   tags: [],
-  updatedAt: "",
+  updatedAt: "2024-05-01T00:00:00.000Z",
 };
 
-export const homepageItems = [
+export const homepageItems: Product[] = [
   {
     id: "1",
     title: "Acme Drawstring T-Shirt",
@@ -403,7 +415,7 @@ export const homepageItems = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
@@ -420,7 +432,7 @@ export const homepageItems = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
   {
@@ -437,54 +449,98 @@ export const homepageItems = [
     options: [],
     variants: [],
     tags: [],
-    updatedAt: "",
+    updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
 ];
 
-export const cartItems: Cart = {
-  id: "1",
-  checkoutUrl: "",
-  cost: {
-    subtotalAmount: { amount: "80", currencyCode: "USD" },
-    totalAmount: { amount: "80", currencyCode: "USD" },
-    totalTaxAmount: { amount: "0", currencyCode: "USD" },
-  },
-  lines: [
-    {
-      id: "1",
-      quantity: 1,
-      cost: { totalAmount: { amount: "20", currencyCode: "USD" } },
-      merchandise: {
-        id: "1",
-        title: "Black / XS",
-        selectedOptions: [{ name: "Black", value: "XS" }],
-        product: products[0],
-      },
-    },
-    {
-      id: "2",
-      quantity: 3,
-      cost: { totalAmount: { amount: "60", currencyCode: "USD" } },
-      merchandise: {
-        id: "1",
-        title: "White / M",
-        selectedOptions: [{ name: "color", value: "Black" }],
-        product: products[0],
-      },
-    },
-  ],
-  totalQuantity: 4,
+export type FetchProductsOptions = {
+  query?: string;
+  sortKey?: SortFilterItem["sortKey"];
+  reverse?: boolean;
 };
 
 /**
- * A function that gives product Array with 3 seconds delay
- * @returns {Promise<Product[]>} a promise that resolves to an array of Product objects
+ * Returns demo-catalog products, optionally filtered by a search query
+ * and sorted. Resolves immediately — the previous implementation slept
+ * for a hardcoded 3 seconds on every search/sitemap request.
+ *
+ * `sortKey`: PRICE sorts by numeric price; CREATED_AT sorts by `updatedAt`.
+ * `reverse` flips PRICE/CREATED_AT order; RELEVANCE and BEST_SELLING keep
+ * catalog order. The exported `products` array is never mutated.
  */
-export const fetchProducts = async (): Promise<Product[]> => {
-  return new Promise<Product[]>((resolve) => {
-    setTimeout(() => {
-      resolve(products);
-    }, 3000);
-  });
+export const fetchProducts = async (
+  options: FetchProductsOptions = {}
+): Promise<Product[]> => {
+  const { query, sortKey, reverse } = options;
+  let result = [...products];
+
+  if (query) {
+    const needle = query.toLowerCase();
+    result = result.filter((item) =>
+      `${item.title} ${item.handle} ${item.description}`
+        .toLowerCase()
+        .includes(needle)
+    );
+  }
+
+  if (sortKey === "PRICE") {
+    result.sort(
+      (a, b) => Number.parseFloat(a.price) - Number.parseFloat(b.price)
+    );
+  } else if (sortKey === "CREATED_AT") {
+    result.sort(
+      (a, b) =>
+        new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime()
+    );
+  }
+  // RELEVANCE / BEST_SELLING keep catalog order for the demo data.
+
+  if (reverse && (sortKey === "PRICE" || sortKey === "CREATED_AT")) {
+    result.reverse();
+  }
+
+  return result;
+};
+
+/** Every product reachable by URL, de-duplicated by handle. */
+export const getAllProducts = (): Product[] => {
+  const byHandle = new Map<string, Product>();
+  for (const item of [product, ...products, ...homepageItems]) {
+    if (!byHandle.has(item.handle)) byHandle.set(item.handle, item);
+  }
+  return [...byHandle.values()];
+};
+
+/**
+ * Resolves a product by its URL handle. The detailed fixture wins for
+ * its own handle; other catalog entries get a gallery image and a single
+ * purchasable default variant synthesised when they declare none, so
+ * every linked product page is actually buyable.
+ */
+export const getProductByHandle = (handle: string): Product | undefined => {
+  if (product.handle === handle) return product;
+
+  const found = [...homepageItems, ...products].find(
+    (item) => item.handle === handle
+  );
+  if (!found) return undefined;
+
+  return {
+    ...found,
+    images: found.images.length
+      ? found.images
+      : [{ url: found.featuredImage, altText: found.title }],
+    variants: found.variants.length
+      ? found.variants
+      : [
+          {
+            id: `${found.handle}--default`,
+            title: DEFAULT_OPTION,
+            availableForSale: found.availableForSale,
+            selectedOptions: [{ name: "Title", value: DEFAULT_OPTION }],
+            price: { amount: found.price, currencyCode: found.currencyCode },
+          },
+        ],
+  };
 };

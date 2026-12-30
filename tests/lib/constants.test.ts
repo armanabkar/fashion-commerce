@@ -6,7 +6,6 @@ import {
   TAGS,
   HIDDEN_PRODUCT_TAG,
   DEFAULT_OPTION,
-  SHOPIFY_GRAPHQL_API_ENDPOINT,
 } from "@/lib/constants";
 
 describe("SortFilterItem", () => {
@@ -55,13 +54,7 @@ describe("sorting", () => {
 });
 
 describe("TAGS", () => {
-  it("should have the correct properties", () => {
-    expect(TAGS).toHaveProperty("collections");
-    expect(TAGS).toHaveProperty("products");
-    expect(TAGS).toHaveProperty("cart");
-
-    expect(TAGS.collections).toBe("collections");
-    expect(TAGS.products).toBe("products");
+  it("should have the cart cache tag", () => {
     expect(TAGS.cart).toBe("cart");
   });
 });
@@ -86,12 +79,3 @@ describe("DEFAULT_OPTION", () => {
   });
 });
 
-describe("SHOPIFY_GRAPHQL_API_ENDPOINT", () => {
-  it("should be a string", () => {
-    expect(typeof SHOPIFY_GRAPHQL_API_ENDPOINT).toBe("string");
-  });
-
-  it("should have the correct value", () => {
-    expect(SHOPIFY_GRAPHQL_API_ENDPOINT).toBe("/api/2023-01/graphql.json");
-  });
-});

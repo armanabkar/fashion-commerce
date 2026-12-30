@@ -1,7 +1,7 @@
 import OpengraphImage from "@/components/opengraph-image";
 
-export const runtime = "edge";
+export const alt = "Fashion Commerce preview image";
 
-export default async function Image() {
-  return await OpengraphImage();
+export default function Image() {
+  return OpengraphImage();
 }

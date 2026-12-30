@@ -1,4 +1,5 @@
 "use client";
+
 import clsx from "clsx";
 import type { SortFilterItem } from "@/lib/constants";
 import { createUrl } from "@/lib/utils";
@@ -11,23 +12,32 @@ function PathFilterItem({ item }: { item: PathFilterItem }) {
   const searchParams = useSearchParams();
   const active = pathname === item.path;
   const newParams = new URLSearchParams(searchParams.toString());
-  const DynamicTag = active ? "p" : Link;
 
   newParams.delete("q");
 
+  const className = clsx(
+    "w-full text-sm text-neutral-600 underline-offset-4 transition-colors hover:text-neutral-900 hover:underline dark:text-neutral-400 dark:hover:text-neutral-100",
+    {
+      "font-medium text-neutral-900 underline underline-offset-4 dark:text-neutral-100":
+        active,
+    }
+  );
+
   return (
-    <li className="mt-2 flex text-black dark:text-white" key={item.title}>
-      <DynamicTag
-        href={createUrl(item.path, newParams)}
-        className={clsx(
-          "w-full text-sm underline-offset-4 hover:underline dark:hover:text-neutral-100",
-          {
-            "underline underline-offset-4": active,
-          }
-        )}
-      >
-        {item.title}
-      </DynamicTag>
+    <li className="mt-2 flex">
+      {active ? (
+        <p aria-current="page" className={className}>
+          {item.title}
+        </p>
+      ) : (
+        <Link
+          href={createUrl(item.path, newParams)}
+          aria-current={undefined}
+          className={className}
+        >
+          {item.title}
+        </Link>
+      )}
     </li>
   );
 }
@@ -44,22 +54,26 @@ function SortFilterItem({ item }: { item: SortFilterItem }) {
       ...(item.slug && item.slug.length && { sort: item.slug }),
     })
   );
-  const DynamicTag = active ? "p" : Link;
+
+  const className = clsx(
+    "w-full text-sm text-neutral-600 transition-colors hover:text-neutral-900 hover:underline hover:underline-offset-4 dark:text-neutral-400 dark:hover:text-neutral-100",
+    {
+      "font-medium text-neutral-900 underline underline-offset-4 dark:text-neutral-100":
+        active,
+    }
+  );
 
   return (
-    <li
-      className="mt-2 flex text-sm text-black dark:text-white"
-      key={item.title}
-    >
-      <DynamicTag
-        prefetch={!active ? false : undefined}
-        href={href}
-        className={clsx("w-full hover:underline hover:underline-offset-4", {
-          " ": active,
-        })}
-      >
-        {item.title}
-      </DynamicTag>
+    <li className="mt-2 flex text-sm">
+      {active ? (
+        <p aria-current="true" className={className}>
+          {item.title}
+        </p>
+      ) : (
+        <Link href={href} className={className}>
+          {item.title}
+        </Link>
+      )}
     </li>
   );
 }

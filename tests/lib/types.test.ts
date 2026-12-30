@@ -9,12 +9,8 @@ import {
   CartItem,
   Money,
   Page,
-  Image,
   MerchandiseSearchParams,
   Combination,
-  ProductContextType,
-  ProductState,
-  Route,
 } from "@/lib/types";
 
 describe("Product", () => {
@@ -263,21 +259,6 @@ describe("Page", () => {
   });
 });
 
-describe("Image", () => {
-  it("should have the correct properties", () => {
-    const image: Image = {
-      url: "/images/image.jpg",
-      altText: "Image Alt Text",
-      width: 800,
-      height: 600,
-    };
-
-    expect(image).toHaveProperty("url");
-    expect(image).toHaveProperty("altText");
-    expect(image).toHaveProperty("width");
-    expect(image).toHaveProperty("height");
-  });
-});
 
 describe("MerchandiseSearchParams", () => {
   it("should be an object with string keys and values", () => {
@@ -300,23 +281,6 @@ describe("MerchandiseSearchParams", () => {
   });
 });
 
-describe("Route type", () => {
-  it("should have a url property", () => {
-    const route: Route = {
-      url: "https://example.com",
-      lastModified: "2022-01-01",
-    };
-    expect(route).toHaveProperty("url");
-  });
-
-  it("should have a lastModified property", () => {
-    const route: Route = {
-      url: "https://example.com",
-      lastModified: "2022-01-01",
-    };
-    expect(route).toHaveProperty("lastModified");
-  });
-});
 
 describe("Combination type", () => {
   it("should have an id property", () => {
@@ -341,51 +305,3 @@ describe("Combination type", () => {
   });
 });
 
-describe("ProductState type", () => {
-  it("should allow any string properties", () => {
-    const state: ProductState = {
-      name: "Product 1",
-      description: "This is a product",
-    };
-    expect(state).toHaveProperty("name");
-    expect(state).toHaveProperty("description");
-  });
-
-  it("should allow an optional image property", () => {
-    const state: ProductState = {
-      name: "Product 1",
-      description: "This is a product",
-      image: "https://example.com/image.jpg",
-    };
-    expect(state).toHaveProperty("image");
-  });
-});
-
-describe("ProductContextType type", () => {
-  it("should have a state property", () => {
-    const context: ProductContextType = {
-      state: { name: "Product 1", description: "This is a product" },
-      updateOption: () => ({}),
-      updateImage: () => ({}),
-    };
-    expect(context).toHaveProperty("state");
-  });
-
-  it("should have an updateOption property", () => {
-    const context: ProductContextType = {
-      state: { name: "Product 1", description: "This is a product" },
-      updateOption: () => ({}),
-      updateImage: () => ({}),
-    };
-    expect(context).toHaveProperty("updateOption");
-  });
-
-  it("should have an updateImage property", () => {
-    const context: ProductContextType = {
-      state: { name: "Product 1", description: "This is a product" },
-      updateOption: () => ({}),
-      updateImage: () => ({}),
-    };
-    expect(context).toHaveProperty("updateImage");
-  });
-});

@@ -1,42 +1,100 @@
 "use server";
 
+/**
+ * Cart Server Actions.
+ *
+ * Each action follows the same pattern:
+ * 1. Validate the payload (variant exists, line id parses, quantity in range).
+ * 2. Read the cookie-backed lines, apply the pure helper from lib/cart.ts.
+ * 3. Write the cookie back and call `updateTag(TAGS.cart)` so the current
+ *    route re-renders with the new cart (read-your-own-writes in Next 16).
+ *
+ * Actions never throw for user/input errors: they return a message string or
+ * null, which <form> action state displays in a polite live region.
+ */
+
 import { TAGS } from "@/lib/constants";
-import { revalidateTag } from "next/cache";
+import {
+  CART_COOKIE,
+  MAX_CART_QUANTITY,
+  StoredCart,
+  addLine,
+  findVariant,
+  parseLineId,
+  parseStoredCart,
+  removeLine,
+  serializeStoredCart,
+  setLineQuantity,
+} from "@/lib/cart";
+import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
-export async function addItem(prevState: any, variantId: string | undefined) {
-  const cartId = (await cookies()).get("cartId")?.value;
+type ActionMessage = string | null;
 
-  if (!cartId || !variantId) {
+const CART_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+
+async function readCart(): Promise<StoredCart> {
+  const cookieStore = await cookies();
+  return parseStoredCart(cookieStore.get(CART_COOKIE)?.value);
+}
+
+async function writeCart(cart: StoredCart): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(CART_COOKIE, serializeStoredCart(cart), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: CART_MAX_AGE,
+    secure: process.env.NODE_ENV === "production",
+  });
+  // `updateTag` (not `revalidateTag`) is the Next.js 16 API for
+  // mutations in server actions: it expires the tag immediately and
+  // refreshes the client router cache for the current route.
+  updateTag(TAGS.cart);
+}
+
+export async function addItem(
+  _prevState: ActionMessage,
+  payload: {
+    variantId: string | undefined;
+    productHandle: string | undefined;
+  }
+): Promise<ActionMessage> {
+  const { variantId, productHandle } = payload;
+
+  if (!variantId || !productHandle) {
+    return "Please select an option before adding this item to your cart.";
+  }
+
+  if (!findVariant(productHandle, variantId)) {
     return "Error adding item to cart";
   }
 
   try {
-    // Implement your custom logic for adding an item to the cart here
-    // For example, you can update a local cart state or make an API call to a different cart service
-    // You can also use a shopping cart library or package to handle the cart functionality
-
-    revalidateTag(TAGS.cart);
+    const cart = await readCart();
+    await writeCart({
+      lines: addLine(cart.lines, productHandle, variantId),
+    });
+    return null;
   } catch (error) {
     console.error("Failed to add item to cart:", error);
     return "Error adding item to cart";
   }
 }
 
-export async function removeItem(prevState: any, merchandiseId: string) {
-  let cartId = (await cookies()).get("cartId")?.value;
-
-  if (!cartId) {
-    return "Missing cart ID";
-  }
+export async function removeItem(
+  _prevState: ActionMessage,
+  lineId: string
+): Promise<ActionMessage> {
+  const parsed = parseLineId(lineId);
+  if (!parsed) return "Error removing item from cart";
 
   try {
-    // Implement your custom logic for removing an item from the cart here
-    // For example, you can update a local cart state or make an API call to a different cart service
-    // You can also use a shopping cart library or package to handle the cart functionality
-
-    revalidateTag(TAGS.cart);
+    const cart = await readCart();
+    await writeCart({
+      lines: removeLine(cart.lines, parsed.handle, parsed.variantId),
+    });
+    return null;
   } catch (error) {
     console.error("Failed to remove item from cart:", error);
     return "Error removing item from cart";
@@ -44,26 +102,35 @@ export async function removeItem(prevState: any, merchandiseId: string) {
 }
 
 export async function updateItemQuantity(
-  prevState: any,
+  _prevState: ActionMessage,
   payload: {
-    merchandiseId: string;
+    lineId: string;
     quantity: number;
   }
-) {
-  let cartId = (await cookies()).get("cartId")?.value;
+): Promise<ActionMessage> {
+  const parsed = parseLineId(payload.lineId);
+  if (!parsed) return "Error updating item quantity";
 
-  if (!cartId) {
-    return "Missing cart ID";
+  const { quantity } = payload;
+  if (
+    !Number.isInteger(quantity) ||
+    quantity < 0 ||
+    quantity > MAX_CART_QUANTITY
+  ) {
+    return "Invalid quantity";
   }
 
-  const { merchandiseId, quantity } = payload;
-
   try {
-    // Implement your custom logic for updating an item quantity in the cart here
-    // For example, you can update a local cart state or make an API call to a different cart service
-    // You can also use a shopping cart library or package to handle the cart functionality
-
-    revalidateTag(TAGS.cart);
+    const cart = await readCart();
+    await writeCart({
+      lines: setLineQuantity(
+        cart.lines,
+        parsed.handle,
+        parsed.variantId,
+        quantity
+      ),
+    });
+    return null;
   } catch (error) {
     console.error("Failed to update item quantity:", error);
     return "Error updating item quantity";

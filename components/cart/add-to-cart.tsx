@@ -1,4 +1,5 @@
-("use client");
+"use client";
+
 import { useActionState } from "react";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
@@ -8,6 +9,10 @@ import { ProductVariant } from "@/lib/types";
 import { useSearchParams } from "next/navigation";
 import { useFormStatus } from "react-dom";
 
+const buttonClasses =
+  "relative flex w-full items-center justify-center rounded-full bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-opacity";
+const disabledClasses = "cursor-not-allowed opacity-60 hover:opacity-60";
+
 function SubmitButton({
   availableForSale,
   selectedVariantId,
@@ -16,13 +21,15 @@ function SubmitButton({
   selectedVariantId: string | undefined;
 }) {
   const { pending } = useFormStatus();
-  const buttonClasses =
-    "relative flex w-full items-center justify-center rounded-full bg-blue-600 p-4 tracking-wide text-white";
-  const disabledClasses = "cursor-not-allowed opacity-60 hover:opacity-60";
 
   if (!availableForSale) {
     return (
-      <button aria-disabled className={clsx(buttonClasses, disabledClasses)}>
+      <button
+        type="button"
+        disabled
+        aria-label="Out of stock"
+        className={clsx(buttonClasses, disabledClasses)}
+      >
         Out Of Stock
       </button>
     );
@@ -31,8 +38,9 @@ function SubmitButton({
   if (!selectedVariantId) {
     return (
       <button
+        type="button"
+        disabled
         aria-label="Please select an option"
-        aria-disabled
         className={clsx(buttonClasses, disabledClasses)}
       >
         <div className="absolute left-0 ml-4">
@@ -45,14 +53,13 @@ function SubmitButton({
 
   return (
     <button
-      onClick={(e: React.FormEvent<HTMLButtonElement>) => {
-        if (pending) e.preventDefault();
-      }}
+      type="submit"
+      disabled={pending}
       aria-label="Add to cart"
       aria-disabled={pending}
       className={clsx(buttonClasses, {
         "hover:opacity-90": true,
-        disabledClasses: pending,
+        [disabledClasses]: pending,
       })}
     >
       <div className="absolute left-0 ml-4">
@@ -67,23 +74,40 @@ function SubmitButton({
   );
 }
 
+/**
+ * Add-to-cart form for a product page.
+ *
+ * Variant resolution: a variant is selected when every one of its
+ * selectedOptions matches a query param of the same (lowercased) name.
+ * Products with exactly one variant are auto-selected so the button works
+ * without any query params. When no variant matches, the button is disabled
+ * and asks the user to pick an option.
+ */
 export function AddToCart({
   variants,
   availableForSale,
+  productHandle,
 }: {
   variants: ProductVariant[];
   availableForSale: boolean;
+  productHandle: string;
 }) {
   const [message, formAction] = useActionState(addItem, null);
   const searchParams = useSearchParams();
   const defaultVariantId = variants.length === 1 ? variants[0]?.id : undefined;
-  const variant = variants.find((variant: ProductVariant) =>
-    variant.selectedOptions.every(
-      (option) => option.value === searchParams.get(option.name.toLowerCase())
-    )
+  const variant = variants.find(
+    (item: ProductVariant) =>
+      item.selectedOptions.length > 0 &&
+      item.selectedOptions.every(
+        (option) =>
+          option.value === searchParams?.get(option.name.toLowerCase())
+      )
   );
-  const selectedVariantId = variant?.id || defaultVariantId;
-  const actionWithVariant = formAction.bind(null, selectedVariantId);
+  const selectedVariantId = variant?.id ?? defaultVariantId;
+  const actionWithVariant = formAction.bind(null, {
+    variantId: selectedVariantId,
+    productHandle,
+  });
 
   return (
     <form action={actionWithVariant}>

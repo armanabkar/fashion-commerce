@@ -1,11 +1,8 @@
 import clsx from "clsx";
 import { Suspense } from "react";
-import FilterItemDropdown from "./filter/dropdown";
-
 import FilterList from "./filter";
 
-async function CollectionList() {
-  // const collections = await getCollections();
+function CollectionList() {
   return (
     <FilterList
       list={[
@@ -30,7 +27,7 @@ export default function Collections() {
   return (
     <Suspense
       fallback={
-        <div className="col-span-2 hidden h-[400px] w-full flex-none py-4 lg:block">
+        <div className="col-span-2 hidden h-[400px] w-full flex-none py-4 md:block">
           <div className={clsx(skeleton, activeAndTitles)} />
           <div className={clsx(skeleton, activeAndTitles)} />
           <div className={clsx(skeleton, items)} />

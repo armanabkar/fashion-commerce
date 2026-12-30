@@ -27,8 +27,8 @@ describe("LoadingDots", () => {
     const { container } = render(<LoadingDots className="" />);
     const dotSpans = container.querySelectorAll("span > span");
 
-    expect(dotSpans[1].className).toContain("animation-delay-[200ms]");
-    expect(dotSpans[2].className).toContain("animation-delay-[400ms]");
+    expect(dotSpans[1]?.className).toContain("animation-delay-[200ms]");
+    expect(dotSpans[2]?.className).toContain("animation-delay-[400ms]");
   });
 
   it("applies custom className to all dots", () => {

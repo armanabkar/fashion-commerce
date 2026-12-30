@@ -1,22 +1,31 @@
 "use client";
+
+import { useActionState } from "react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
-// import { updateItemQuantity } from "@/components/cart/actions";
+import { updateItemQuantity } from "@/components/cart/actions";
 import LoadingDots from "@/components/loading-dots";
 import { CartItem } from "@/lib/types";
 import { useFormStatus } from "react-dom";
 
-function SubmitButton({ type }: { type: "plus" | "minus" }) {
+function SubmitButton({
+  type,
+  item,
+}: {
+  type: "plus" | "minus";
+  item: CartItem;
+}) {
   const { pending } = useFormStatus();
+  const title = item.merchandise.product.title;
 
   return (
     <button
       type="submit"
-      onClick={(e: React.FormEvent<HTMLButtonElement>) => {
-        if (pending) e.preventDefault();
-      }}
+      disabled={pending}
       aria-label={
-        type === "plus" ? "Increase item quantity" : "Reduce item quantity"
+        type === "plus"
+          ? `Increase quantity of ${title}`
+          : `Decrease quantity of ${title}`
       }
       aria-disabled={pending}
       className={clsx(
@@ -30,9 +39,9 @@ function SubmitButton({ type }: { type: "plus" | "minus" }) {
       {pending ? (
         <LoadingDots className="bg-black dark:bg-white" />
       ) : type === "plus" ? (
-        <PlusIcon className="h-4 w-4 dark:text-neutral-500" />
+        <PlusIcon className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
       ) : (
-        <MinusIcon className="h-4 w-4 dark:text-neutral-500" />
+        <MinusIcon className="h-4 w-4 text-neutral-700 dark:text-neutral-300" />
       )}
     </button>
   );
@@ -45,25 +54,18 @@ export function EditItemQuantityButton({
   item: CartItem;
   type: "plus" | "minus";
 }) {
-  // const [message, formAction] = useFormState(updateItemQuantity, null);
-  // const payload = {
-  //   lineId: item.id,
-  //   variantId: item.merchandise.id,
-  //   quantity: type === "plus" ? item.quantity + 1 : item.quantity - 1,
-  // };
-  // const actionWithVariant = formAction.bind(null, payload);
+  const [message, formAction] = useActionState(updateItemQuantity, null);
+  const payload = {
+    lineId: item.id,
+    quantity: type === "plus" ? item.quantity + 1 : item.quantity - 1,
+  };
+  const actionWithPayload = formAction.bind(null, payload);
 
   return (
-    // <form action={actionWithVariant}>
-    //   <SubmitButton type={type} />
-    //   <p aria-live="polite" className="sr-only" role="status">
-    //     {message}
-    //   </p>
-    // </form>
-    <form>
-      <SubmitButton type={type} />
+    <form action={actionWithPayload}>
+      <SubmitButton type={type} item={item} />
       <p aria-live="polite" className="sr-only" role="status">
-        Done
+        {message}
       </p>
     </form>
   );

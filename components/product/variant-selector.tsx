@@ -1,4 +1,5 @@
 "use client";
+
 import clsx from "clsx";
 import { Combination, ProductOption, ProductVariant } from "@/lib/types";
 import { createUrl } from "@/lib/utils";
@@ -37,6 +38,20 @@ export function VariantSelector({
     ),
   }));
 
+  const optionNames = new Set(options.map((option) => option.name.toLowerCase()));
+
+  /** A value is purchasable when some in-stock combination matches the
+   *  current selection for every known option, with this value applied.
+   *  Unrelated query params (?q=, ?image=, tracking, ...) are ignored. */
+  const isValueAvailable = (candidateParams: URLSearchParams) =>
+    variantCombinations.some((combination) => {
+      if (!combination.availableForSale) return false;
+      return [...candidateParams.entries()].every(
+        ([key, value]) =>
+          !optionNames.has(key) || combination[key] === value
+      );
+    });
+
   return options.map((option) => {
     const optionNameLowerCase = option.name.toLowerCase();
     const optionValues = option.values.map((value) => {
@@ -44,18 +59,13 @@ export function VariantSelector({
       optionSearchParams.set(optionNameLowerCase, value);
       const optionUrl = createUrl(pathname, optionSearchParams);
 
-      const isAvailableForSale = variantCombinations.find((combination) =>
-        Object.entries(optionSearchParams).every(
-          ([key, value]) =>
-            combination[key] === value && combination.availableForSale
-        )
-      );
-
+      const isAvailableForSale = isValueAvailable(optionSearchParams);
       const isActive = searchParams.get(optionNameLowerCase) === value;
 
       return (
         <button
           key={value}
+          type="button"
           aria-disabled={!isAvailableForSale}
           disabled={!isAvailableForSale}
           onClick={() => {
@@ -65,12 +75,12 @@ export function VariantSelector({
             !isAvailableForSale ? " (Out of Stock)" : ""
           }`}
           className={clsx(
-            "flex min-w-[48px] items-center justify-center rounded-full border bg-neutral-100 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900",
+            "flex min-w-[48px] items-center justify-center rounded-full border bg-neutral-100 px-3 py-1.5 text-sm font-medium text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100",
             {
               "cursor-default ring-2 ring-blue-600": isActive,
               "ring-1 ring-transparent transition duration-300 ease-in-out hover:scale-110 hover:ring-blue-600 ":
                 !isActive && isAvailableForSale,
-              "relative z-10 cursor-not-allowed overflow-hidden bg-neutral-100 text-neutral-500 ring-1 ring-neutral-300 before:absolute before:inset-x-0 before:-z-10 before:h-px before:-rotate-45 before:bg-neutral-300 before:transition-transform dark:bg-neutral-900 dark:text-neutral-400 dark:ring-neutral-700 before:dark:bg-neutral-700":
+              "relative z-10 cursor-not-allowed overflow-hidden bg-neutral-100 text-neutral-400 ring-1 ring-neutral-300 before:absolute before:inset-x-0 before:-z-10 before:h-px before:-rotate-45 before:bg-neutral-300 before:transition-transform dark:bg-neutral-900 dark:text-neutral-500 dark:ring-neutral-700 before:dark:bg-neutral-700":
                 !isAvailableForSale,
             }
           )}
@@ -81,8 +91,10 @@ export function VariantSelector({
     });
 
     return (
-      <dl className="mb-8" key={option.id}>
-        <dt className="mb-4 text-sm uppercase tracking-wide">{option.name}</dt>
+      <dl className="mb-6" key={option.id}>
+        <dt className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          {option.name}
+        </dt>
         <dd className="flex flex-wrap gap-3">{optionValues}</dd>
       </dl>
     );

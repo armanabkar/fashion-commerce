@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { GridTileImage } from "@/components/grid/tile";
-import Label from "@/components/label";
 
 // Mock Next.js `Image` component
 vi.mock("next/image", () => ({
-  default: (props: any) => <img {...props} />,
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img alt={props.alt ?? ""} {...props} />
+  ),
 }));
 
 // Mock `Label` component

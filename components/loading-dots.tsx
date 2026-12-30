@@ -3,21 +3,12 @@ import clsx from "clsx";
 const dots = "mx-[1px] inline-block h-1 w-1 animate-blink rounded-md";
 
 /**
- * A functional component that displays a loading indicator
- * using three animated dots.
- *
- * The component accepts a `className` prop, which is applied
- * to each dot for additional styling.
- *
- * @param {Object} props - The component props.
- * @param {string} props.className - Additional CSS classes for styling the dots.
- *
- * @returns {JSX.Element} A span containing three animated dots.
+ * Three animated dots used as a pending indicator inside submit buttons.
+ * Decorative — hidden from assistive tech (the button already has a label).
  */
-
-const LoadingDots = ({ className }: { className: string }) => {
+const LoadingDots = ({ className = "" }: { className?: string }) => {
   return (
-    <span className="mx-2 inline-flex items-center">
+    <span aria-hidden="true" className="mx-2 inline-flex items-center">
       <span className={clsx(dots, className)} />
       <span className={clsx(dots, "animation-delay-[200ms]", className)} />
       <span className={clsx(dots, "animation-delay-[400ms]", className)} />

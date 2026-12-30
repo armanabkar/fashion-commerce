@@ -70,6 +70,8 @@ describe("ThreeItemGrid Component", () => {
 
     expect(images[2]).toHaveAttribute("src", "/images/tertiary.jpg");
     expect(images[2]).toHaveAttribute("alt", "Tertiary Product");
+    // (indexed access is possibly-undefined under noUncheckedIndexedAccess;
+    //  toHaveAttribute on undefined would fail the test loudly anyway)
   });
 
   it("applies correct layout classes for `full` and `half` grid items", async () => {
@@ -78,11 +80,11 @@ describe("ThreeItemGrid Component", () => {
     const items = screen.getAllByRole("link");
 
     // First item (primary product) should have `full` layout
-    expect(items[0].closest("div")).toHaveClass("md:col-span-4 md:row-span-2");
+    expect(items[0]?.closest("div")).toHaveClass("md:col-span-4 md:row-span-2");
 
     // Second and third items (secondary and tertiary) should have `half` layout
-    expect(items[1].closest("div")).toHaveClass("md:col-span-2 md:row-span-1");
-    expect(items[2].closest("div")).toHaveClass("md:col-span-2 md:row-span-1");
+    expect(items[1]?.closest("div")).toHaveClass("md:col-span-2 md:row-span-1");
+    expect(items[2]?.closest("div")).toHaveClass("md:col-span-2 md:row-span-1");
   });
 
   it("passes the correct `label` props to `GridTileImage`", async () => {

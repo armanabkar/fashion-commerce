@@ -19,18 +19,21 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
 
+  // Opens the drawer when total quantity increases (an item was added),
+  // but not when items are removed or edited. `quantityRef` keeps the
+  // previous value across renders without re-running the effect on open.
   useEffect(() => {
-    // Open cart modal when quantity changes.
-    if (cart?.totalQuantity !== quantityRef.current) {
-      // But only if it's not already open (quantity also changes when editing items in cart).
-      if (!isOpen) {
-        setIsOpen(true);
-      }
+    // Open the cart when an item is added (quantity increased), but not
+    // when items are removed/edited in the cart or on the checkout page.
+    const previousQuantity = quantityRef.current ?? 0;
+    const nextQuantity = cart?.totalQuantity ?? 0;
 
-      // Always update the quantity reference
-      quantityRef.current = cart?.totalQuantity;
+    if (nextQuantity > previousQuantity && !isOpen) {
+      setIsOpen(true);
     }
-  }, [isOpen, cart?.totalQuantity, quantityRef]);
+
+    quantityRef.current = cart?.totalQuantity;
+  }, [isOpen, cart?.totalQuantity]);
 
   return (
     <>
@@ -59,9 +62,11 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
             leaveFrom="translate-x-0"
             leaveTo="translate-x-full"
           >
-            <Dialog.Panel className="fixed bottom-0 right-0 top-0 flex h-full w-full flex-col border-l border-neutral-200 bg-white/80 p-6 text-black backdrop-blur-xl md:w-[390px] dark:border-neutral-700 dark:bg-black/80 dark:text-white">
+            <Dialog.Panel className="fixed bottom-0 right-0 top-0 flex h-full w-full flex-col border-l border-neutral-200 bg-white/80 p-6 text-neutral-900 backdrop-blur-xl md:w-[390px] dark:border-neutral-800 dark:bg-neutral-950/80 dark:text-neutral-100">
               <div className="flex items-center justify-between">
-                <p className="text-lg font-semibold">My Cart</p>
+                <Dialog.Title as="p" className="text-lg font-semibold tracking-tight">
+                  My Cart
+                </Dialog.Title>
 
                 <button aria-label="Close cart" onClick={closeCart}>
                   <CloseCart />
@@ -71,14 +76,14 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
               {!cart || cart.lines.length === 0 ? (
                 <div className="mt-20 flex w-full flex-col items-center justify-center overflow-hidden">
                   <ShoppingCartIcon className="h-16" />
-                  <p className="mt-6 text-center text-2xl font-bold">
+                  <p className="mt-6 text-center text-lg font-medium text-neutral-500 dark:text-neutral-400">
                     Your cart is empty.
                   </p>
                 </div>
               ) : (
                 <div className="flex h-full flex-col justify-between overflow-hidden p-1">
                   <ul className="flex-grow overflow-auto py-4">
-                    {cart.lines.map((item, i) => {
+                    {cart.lines.map((item) => {
                       const merchandiseSearchParams =
                         {} as MerchandiseSearchParams;
 
@@ -97,8 +102,8 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
 
                       return (
                         <li
-                          key={i}
-                          className="flex w-full flex-col border-b border-neutral-300 dark:border-neutral-700"
+                          key={item.id}
+                                                        className="flex w-full flex-col border-b border-neutral-200 dark:border-neutral-800"
                         >
                           <div className="relative flex w-full flex-row justify-between px-1 py-4">
                             <div className="absolute z-40 -mt-2 ml-[55px]">
@@ -109,22 +114,18 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                               onClick={closeCart}
                               className="z-30 flex flex-row space-x-4"
                             >
-                              <div className="relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border border-neutral-300 bg-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800">
+                              <div className="relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800">
                                 <Image
                                   className="h-full w-full object-cover"
                                   width={64}
                                   height={64}
-                                  alt={
-                                    // item.merchandise.product.featuredImage
-                                    //   .altText || item.merchandise.product.title
-                                    item.merchandise.product.title
-                                  }
+                                  alt={item.merchandise.product.title}
                                   src={item.merchandise.product.featuredImage}
                                 />
                               </div>
 
-                              <div className="flex flex-1 flex-col text-base">
-                                <span className="leading-tight">
+                              <div className="flex flex-1 flex-col text-sm">
+                                <span className="font-medium leading-tight">
                                   {item.merchandise.product.title}
                                 </span>
                                 {item.merchandise.title !== DEFAULT_OPTION ? (
@@ -136,13 +137,13 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                             </Link>
                             <div className="flex h-16 flex-col justify-between">
                               <Price
-                                className="flex justify-end space-y-2 text-right text-sm"
+                                className="flex justify-end space-y-2 text-right text-sm font-medium"
                                 amount={item.cost.totalAmount.amount}
                                 currencyCode={
                                   item.cost.totalAmount.currencyCode
                                 }
                               />
-                              <div className="ml-auto flex h-9 flex-row items-center rounded-full border border-neutral-200 dark:border-neutral-700">
+                              <div className="ml-auto flex h-9 flex-row items-center rounded-full border border-neutral-200 dark:border-neutral-800">
                                 <EditItemQuantityButton
                                   item={item}
                                   type="minus"
@@ -164,22 +165,22 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                     })}
                   </ul>
                   <div className="py-4 text-sm text-neutral-500 dark:text-neutral-400">
-                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 dark:border-neutral-700">
+                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 dark:border-neutral-800">
                       <p>Taxes</p>
                       <Price
-                        className="text-right text-base text-black dark:text-white"
+                        className="text-right text-sm font-semibold text-neutral-900 dark:text-neutral-100"
                         amount={cart.cost.totalTaxAmount.amount}
                         currencyCode={cart.cost.totalTaxAmount.currencyCode}
                       />
                     </div>
-                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-700">
+                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-800">
                       <p>Shipping</p>
                       <p className="text-right">Calculated at checkout</p>
                     </div>
-                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-700">
+                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-800">
                       <p>Total</p>
                       <Price
-                        className="text-right text-base text-black dark:text-white"
+                        className="text-right text-sm font-semibold text-neutral-900 dark:text-neutral-100"
                         amount={cart.cost.totalAmount.amount}
                         currencyCode={cart.cost.totalAmount.currencyCode}
                       />
@@ -187,7 +188,7 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                   </div>
                   <Link
                     href={"/checkout"}
-                    className="block w-full rounded-full bg-blue-600 p-3 text-center text-sm font-medium text-white opacity-90 hover:opacity-100"
+                    className="block w-full rounded-full bg-blue-600 px-6 py-3 text-center text-sm font-medium text-white transition-opacity hover:opacity-90"
                     onClick={closeCart}
                   >
                     Proceed to Checkout

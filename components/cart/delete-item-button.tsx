@@ -1,24 +1,24 @@
 "use client";
+
+import { useActionState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
-// import { removeItem } from "@/components/cart/actions";
+import { removeItem } from "@/components/cart/actions";
 import LoadingDots from "@/components/loading-dots";
 import { CartItem } from "@/lib/types";
 import { useFormStatus } from "react-dom";
 
-function SubmitButton() {
+function SubmitButton({ item }: { item: CartItem }) {
   const { pending } = useFormStatus();
 
   return (
     <button
       type="submit"
-      onClick={(e: React.FormEvent<HTMLButtonElement>) => {
-        if (pending) e.preventDefault();
-      }}
-      aria-label="Remove cart item"
+      disabled={pending}
+      aria-label={`Remove ${item.merchandise.product.title} from cart`}
       aria-disabled={pending}
       className={clsx(
-        "ease flex h-[17px] w-[17px] items-center justify-center rounded-full bg-neutral-500 transition-all duration-200",
+        "flex h-[17px] w-[17px] items-center justify-center rounded-full bg-neutral-400 text-white transition-colors duration-200 hover:bg-blue-600 dark:bg-neutral-600 dark:hover:bg-blue-500",
         {
           "cursor-not-allowed px-0": pending,
         }
@@ -27,28 +27,21 @@ function SubmitButton() {
       {pending ? (
         <LoadingDots className="bg-white" />
       ) : (
-        <XMarkIcon className="hover:text-accent-3 mx-[1px] h-4 w-4 text-white dark:text-black" />
+        <XMarkIcon className="mx-[1px] h-4 w-4 text-current" />
       )}
     </button>
   );
 }
 
 export function DeleteItemButton({ item }: { item: CartItem }) {
-  // const [message, formAction] = useFormState(removeItem, null);
-  const itemId = item.id;
-  // const actionWithVariant = formAction.bind(null, itemId);
+  const [message, formAction] = useActionState(removeItem, null);
+  const actionWithItem = formAction.bind(null, item.id);
 
   return (
-    // <form action={actionWithVariant}>
-    //   <SubmitButton />
-    //   <p aria-live="polite" className="sr-only" role="status">
-    //     {message}
-    //   </p>
-    // </form>
-    <form>
-      <SubmitButton />
+    <form action={actionWithItem}>
+      <SubmitButton item={item} />
       <p aria-live="polite" className="sr-only" role="status">
-        Deleted
+        {message}
       </p>
     </form>
   );

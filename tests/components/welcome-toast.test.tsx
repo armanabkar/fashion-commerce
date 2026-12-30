@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import type { Mock } from "vitest";
 import { render } from "@testing-library/react";
 import { WelcomeToast } from "@/components/welcome-toast";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ describe("WelcomeToast", () => {
   const originalInnerHeight = window.innerHeight;
 
   beforeEach(() => {
-    (toast as vi.Mock).mockClear();
+    (toast as unknown as Mock).mockClear();
     document.cookie = "";
     Object.defineProperty(window, "innerHeight", {
       writable: true,
@@ -56,13 +57,12 @@ describe("WelcomeToast", () => {
     expect(toast).not.toHaveBeenCalled();
   });
 
-  // it("onDismiss sets the welcome-toast cookie correctly", () => {
-  //   render(<WelcomeToast />);
-  //   const lastCall = (toast as vi.Mock).mock.calls[0];
-  //   const options = lastCall[1];
+  it("onDismiss sets the welcome-toast cookie correctly", () => {
+    render(<WelcomeToast />);
+    const lastCall = (toast as unknown as Mock).mock.calls[0];
+    const options = lastCall?.[1] as { onDismiss?: () => void } | undefined;
 
-  //   // Simulate dismiss
-  //   options.onDismiss();
-  //   expect(document.cookie).toContain("welcome-toast=2");
-  // });
+    options?.onDismiss?.();
+    expect(document.cookie).toContain("welcome-toast=2");
+  });
 });

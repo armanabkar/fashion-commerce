@@ -37,7 +37,7 @@ describe("Label Component", () => {
 
     const container = screen.getByText("Default Position").closest("div");
     expect(container).toHaveClass(
-      "flex items-center rounded-full border bg-white/70 p-1 text-xs font-semibold text-black backdrop-blur-md dark:border-neutral-800 dark:bg-black/70 dark:text-white"
+      "flex items-center rounded-full border bg-white/70 p-1 text-xs font-semibold text-neutral-900 backdrop-blur-md dark:border-neutral-800 dark:bg-black/70 dark:text-neutral-100"
     );
     expect(container).not.toHaveClass("lg:px-20 lg:pb-[35%]");
   });
@@ -54,7 +54,7 @@ describe("Label Component", () => {
 
     const container = screen.getByText("Centered Label").closest("div");
     expect(container).toHaveClass(
-      "flex items-center rounded-full border bg-white/70 p-1 text-xs font-semibold text-black backdrop-blur-md dark:border-neutral-800 dark:bg-black/70 dark:text-white"
+      "flex items-center rounded-full border bg-white/70 p-1 text-xs font-semibold text-neutral-900 backdrop-blur-md dark:border-neutral-800 dark:bg-black/70 dark:text-neutral-100"
     );
   });
 
@@ -63,7 +63,7 @@ describe("Label Component", () => {
 
     const label = screen.getByText("Dark Mode Test").closest("div");
     expect(label).toHaveClass(
-      "dark:border-neutral-800 dark:bg-black/70 dark:text-white"
+      "dark:border-neutral-800 dark:bg-black/70 dark:text-neutral-100"
     );
   });
 

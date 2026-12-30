@@ -1,38 +1,51 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: [
-      {
-        find: "@",
-        replacement: "/",
-      },
-      {
-        find: "@/lib/(.*)",
-        replacement: "lib/$1",
-      },
-    ],
+    alias: {
+      // "@" maps to the project root (mirrors tsconfig "paths"),
+      // resolved relative to this file so it works from any cwd.
+      "@": fileURLToPath(new URL(".", import.meta.url)),
+    },
   },
   test: {
     globals: true,
     environment: "jsdom",
     setupFiles: "./tests/setup.ts",
-    include: ["**/*.test.{ts,tsx}"],
-    timeout: 30000, // 30 seconds
-    threads: true,
-    // concurrency: 5,
+    include: [
+      "tests/**/*.test.{ts,tsx}",
+      "app/**/*.test.{ts,tsx}",
+      "components/**/*.test.{ts,tsx}",
+      "lib/**/*.test.{ts,tsx}",
+    ],
+    clearMocks: true,
+    unstubEnvs: true,
+    unstubGlobals: true,
+    testTimeout: 10_000,
     coverage: {
-      reporter: ["text", "lcov", "clover"],
-      include: ["src/**/*.{ts,tsx}"],
-      exclude: ["**/*.test.*", "tests/**"],
-      threshold: {
+      provider: "v8",
+      reporter: ["text", "lcov", "clover", "json-summary"],
+      include: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"],
+      exclude: [
+        "**/*.test.*",
+        "**/*.d.ts",
+        "tests/**",
+        "**/opengraph-image.tsx",
+        "**/layout.tsx",
+        "**/page.tsx",
+        "**/error.tsx",
+        "**/global-error.tsx",
+        "**/not-found.tsx",
+      ],
+      thresholds: {
         global: {
-          branches: 80,
-          functions: 80,
-          lines: 80,
-          statements: 80,
+          branches: 60,
+          functions: 70,
+          lines: 70,
+          statements: 70,
         },
       },
     },

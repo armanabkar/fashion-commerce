@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { ProductDescription } from "@/components/product/product-description";
-import { Product } from "@/lib/types";
+import type { Product, ProductOption, ProductVariant } from "@/lib/types";
+
+// Select an in-stock variant so the Add To Cart button is active.
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams({ color: "Black", size: "L" }),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => "/product/Acme-Baby-Cap",
+}));
 
 // Mocking child components
 vi.mock("@/components/price", () => ({
@@ -28,13 +35,13 @@ vi.mock("@/components/prose", () => ({
   ),
 }));
 
-vi.mock("../../../components/product/variant-selector.tsx", () => ({
+vi.mock("@/components/product/variant-selector", () => ({
   VariantSelector: ({
     options,
     variants,
   }: {
-    options: any[];
-    variants: any[];
+    options: ProductOption[];
+    variants: ProductVariant[];
   }) => (
     <div data-testid="variant-selector">
       {options.length} options, {variants.length} variants
@@ -143,9 +150,18 @@ describe("ProductDescription Component", () => {
   it("renders the Out of Stock button when not available", () => {
     const unavailableProduct = { ...mockProduct, availableForSale: false };
     render(<ProductDescription product={unavailableProduct} />);
-    const button = screen.getByRole("button", { name: "Add to cart" });
+    const button = screen.getByRole("button", { name: "Out of stock" });
     expect(button).toBeInTheDocument();
     expect(button).toHaveTextContent("Out Of Stock");
-    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toBeDisabled();
+  });
+
+  it("omits the description section when descriptionHtml is empty", () => {
+    render(
+      <ProductDescription
+        product={{ ...mockProduct, descriptionHtml: "" }}
+      />
+    );
+    expect(screen.queryByTestId("prose")).not.toBeInTheDocument();
   });
 });

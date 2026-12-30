@@ -44,7 +44,7 @@ describe("LogoSquare", () => {
     expect(wrapper.className).toContain("border");
     expect(wrapper.className).toContain("border-neutral-200");
     expect(wrapper.className).toContain("bg-white");
-    expect(wrapper.className).toContain("dark:border-neutral-700");
+    expect(wrapper.className).toContain("dark:border-neutral-800");
     expect(wrapper.className).toContain("dark:bg-black");
   });
 });

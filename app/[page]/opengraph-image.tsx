@@ -1,17 +1,19 @@
 import OpengraphImage from "@/components/opengraph-image";
 import { pages } from "@/lib/testData";
+import { notFound } from "next/navigation";
 
-export const runtime = "edge";
+export const alt = "Page preview image";
 
 export default async function OpengraphImageGenerator({
   params,
 }: {
-  params: { page: string };
+  params: Promise<{ page: string }>;
 }) {
-  const pageData = pages.find((page) => page.path === params.page);
+  const { page } = await params;
+  const pageData = pages.find((item) => item.path === page);
 
   if (!pageData) {
-    return null;
+    return notFound();
   }
 
   const title = pageData.seo?.title ?? pageData.title;

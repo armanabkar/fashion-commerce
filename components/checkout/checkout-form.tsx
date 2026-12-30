@@ -1,178 +1,239 @@
 "use client";
-import { useState } from "react";
 
-export default function CheckoutForm() {
-  const [shippingOption, setShippingOption] = useState("economy");
+import { toast } from "sonner";
 
+export const SHIPPING_COSTS = {
+  economy: 4.9,
+  standard: 6.9,
+} as const;
+
+export type ShippingOption = keyof typeof SHIPPING_COSTS;
+
+const inputClasses =
+  "mt-1 h-10 w-full rounded border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-blue-500";
+
+const SHIPPING_METHODS: Array<{
+  value: ShippingOption;
+  label: string;
+  eta: string;
+}> = [
+  { value: "economy", label: "Economy", eta: "5 to 8 business days" },
+  { value: "standard", label: "Standard", eta: "3 to 4 business days" },
+];
+
+export default function CheckoutForm({
+  shippingOption,
+  onShippingChange,
+  canSubmit = true,
+}: {
+  shippingOption: ShippingOption;
+  onShippingChange: (value: ShippingOption) => void;
+  canSubmit?: boolean;
+}) {
   return (
-    <div className="grid gap-4 gap-y-2 text-sm grid-cols-1 md:grid-cols-4">
-      <h2 className="text-xl font-bold md:col-span-4">Contact Information</h2>
+    <form
+      className="grid grid-cols-1 gap-4 text-sm md:grid-cols-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        toast.success("Order placed — thank you!", {
+          description:
+            "This is a demo checkout, so no payment was processed.",
+        });
+      }}
+    >
+      <h2 className="text-lg font-semibold tracking-tight md:col-span-4">
+        Contact Information
+      </h2>
       <div className="md:col-span-4">
+        <label htmlFor="email" className="sr-only">
+          Email Address
+        </label>
         <input
           type="email"
           name="email"
           id="email"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
+          autoComplete="email"
+          required
+          className={inputClasses}
           placeholder="Email Address"
-          readOnly
         />
       </div>
       <div className="md:col-span-4">
+        <label htmlFor="phone" className="sr-only">
+          Mobile Phone Number
+        </label>
         <input
           type="tel"
           name="phone"
           id="phone"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
+          autoComplete="tel"
+          className={inputClasses}
           placeholder="Mobile Phone Number"
-          readOnly
         />
       </div>
 
-      <h2 className="text-xl font-bold mt-6 md:col-span-4">Shipping Address</h2>
+      <h2 className="mt-6 text-lg font-semibold tracking-tight md:col-span-4">
+        Shipping Address
+      </h2>
       <div className="md:col-span-2">
+        <label htmlFor="firstName" className="sr-only">
+          First Name
+        </label>
         <input
           type="text"
-          name="fullName"
-          id="fullName"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
-          placeholder="Full Name"
-          readOnly
+          name="firstName"
+          id="firstName"
+          autoComplete="given-name"
+          required
+          className={inputClasses}
+          placeholder="First Name"
         />
       </div>
       <div className="md:col-span-2">
+        <label htmlFor="lastName" className="sr-only">
+          Last Name
+        </label>
         <input
           type="text"
-          name="fullName"
-          id="fullName"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
-          placeholder="Full Name"
-          readOnly
+          name="lastName"
+          id="lastName"
+          autoComplete="family-name"
+          required
+          className={inputClasses}
+          placeholder="Last Name"
         />
       </div>
 
       <div className="md:col-span-3">
+        <label htmlFor="address" className="sr-only">
+          Address
+        </label>
         <input
           type="text"
           name="address"
           id="address"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
+          autoComplete="street-address"
+          required
+          className={inputClasses}
           placeholder="Address"
-          readOnly
         />
       </div>
 
       <div className="md:col-span-1">
+        <label htmlFor="city" className="sr-only">
+          City
+        </label>
         <input
           type="text"
           name="city"
           id="city"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
+          autoComplete="address-level2"
+          required
+          className={inputClasses}
           placeholder="City"
-          readOnly
         />
       </div>
 
       <div className="md:col-span-2">
+        <label htmlFor="state" className="sr-only">
+          State
+        </label>
         <input
           name="state"
           id="state"
+          autoComplete="address-level1"
           placeholder="State"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
-          value=""
-          readOnly
+          className={inputClasses}
         />
       </div>
 
       <div className="md:col-span-2">
+        <label htmlFor="zipCode" className="sr-only">
+          ZIP Code
+        </label>
         <input
           type="text"
           name="zipCode"
           id="zipCode"
-          className="h-10 mt-1 outline outline-1 outline-gray-500/50 rounded px-4 w-full bg-white dark:bg-black focus:outline-blue-600"
+          autoComplete="postal-code"
+          required
+          className={inputClasses}
           placeholder="ZIP Code"
-          value=""
-          readOnly
         />
       </div>
 
       <div className="md:col-span-4">
+        <label htmlFor="specialInstructions" className="sr-only">
+          Special Instructions (Optional)
+        </label>
         <textarea
           id="specialInstructions"
+          name="specialInstructions"
           rows={4}
-          className="mt-1 p-2.5 w-full outline outline-1 outline-gray-500/50 rounded w-full bg-white dark:bg-black focus:outline-blue-600"
+          className="mt-1 w-full rounded border border-neutral-200 bg-white p-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-blue-500"
           placeholder="Special Instructions (Optional)"
         />
       </div>
 
-      <h2 className="text-xl font-bold mt-6 md:col-span-4">Shipping Method</h2>
-      <ul className="text-sm font-medium text-gray-900 bg-white dark:bg-black outline outline-1 outline-gray-500/50 rounded dark:text-white md:col-span-4">
-        <li
-          className={`w-full p-4 ${
-            shippingOption == "economy"
-              ? "outline outline-2 outline-blue-600 rounded"
-              : "border-b border-gray-500/50"
-          }`}
-        >
-          <label htmlFor="list-radio-license">
-            <div className="flex items-start">
-              <input
-                id="list-radio-license"
-                type="radio"
-                value="economy"
-                name="list-radio"
-                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700 dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500 mr-2 mt-1"
-                onChange={(e) => setShippingOption(e.target.value)}
-                defaultChecked
-              />
-              <p className="w-full text-sm font-medium text-gray-900 dark:text-gray-300">
-                Economy <br />
-                <span className="text-gray-400 dark:text-gray-500">
-                  5 to 8 business days
-                </span>
-              </p>
-              <p className="font-bold">$4.90</p>
-            </div>
-          </label>
-        </li>
-        <li
-          className={`w-full p-4 ${
-            shippingOption == "standard"
-              ? "outline outline-2 outline-blue-600 rounded"
-              : "border-b border-gray-500/50"
-          }`}
-        >
-          <label htmlFor="list-radio-id">
-            <div className="flex items-start">
-              <input
-                id="list-radio-id"
-                type="radio"
-                value="standard"
-                name="list-radio"
-                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700 dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500 mr-2 mt-1"
-                onChange={(e) => setShippingOption(e.target.value)}
-              />
-              <p className="w-full text-sm font-medium text-gray-900 dark:text-gray-300">
-                Standard <br />
-                <span className="text-gray-400 dark:text-gray-500">
-                  3 to 4 business days
-                </span>
-              </p>
-              <p className="font-bold">$6.90</p>
-            </div>
-          </label>
-        </li>
-      </ul>
+      <fieldset className="contents">
+        <legend className="mt-6 text-lg font-semibold tracking-tight md:col-span-4">
+          Shipping Method
+        </legend>
+        <ul className="rounded border border-neutral-200 bg-white text-sm font-medium text-neutral-900 md:col-span-4 dark:border-neutral-800 dark:bg-black dark:text-neutral-100">
+          {SHIPPING_METHODS.map((method) => {
+            const isSelected = shippingOption === method.value;
+            return (
+              <li
+                key={method.value}
+                className={`w-full p-4 ${
+                  isSelected
+                    ? "rounded outline-2 outline-blue-600"
+                    : "border-b border-neutral-200 dark:border-neutral-800"
+                }`}
+              >
+                <label
+                  htmlFor={`shipping-${method.value}`}
+                  className="flex items-start"
+                >
+                  <input
+                    id={`shipping-${method.value}`}
+                    type="radio"
+                    value={method.value}
+                    name="shippingMethod"
+                    checked={isSelected}
+                    onChange={() => onShippingChange(method.value)}
+                    className="mr-2 mt-1 h-4 w-4 border-neutral-300 bg-neutral-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-neutral-800 dark:bg-neutral-800"
+                  />
+                  <span className="w-full text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    {method.label} <br />
+                    <span className="font-normal text-neutral-500 dark:text-neutral-400">
+                      {method.eta}
+                    </span>
+                  </span>
+                  <span className="font-semibold">
+                    ${SHIPPING_COSTS[method.value].toFixed(2)}
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
 
       <div className="md:col-span-4 text-right">
-        <p className="mt-8 text-gray-400 font-medium">
-          Secure Payment with Lorem
+        <p className="mt-8 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+          Secure Payment
         </p>
         <div className="inline-flex items-end">
-          <button className="py-3 px-6 my-4 block w-full rounded-full bg-blue-600 p-3 text-center text-sm font-medium text-white opacity-90 hover:opacity-100">
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="my-4 block w-full rounded-full bg-blue-600 px-6 py-3 text-center text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
             Submit
           </button>
         </div>
       </div>
-    </div>
+    </form>
   );
 }

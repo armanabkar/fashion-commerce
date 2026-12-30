@@ -1,4 +1,5 @@
 "use client";
+
 import { Dialog, Transition } from "@headlessui/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -7,12 +8,29 @@ import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import Search, { SearchSkeleton } from "./search";
 import { Menu } from "@/lib/types";
 
+/**
+ * Mobile navigation drawer.
+ *
+ * NOTE FOR FUTURE AGENTS: state is closed on route changes by comparing
+ * `routeKey` during render (React's recommended derived-state pattern)
+ * instead of an effect, which the react-hooks lint rule forbids. The only
+ * effect here subscribes to the window resize event.
+ */
 export default function MobileMenu({ menu }: { menu: Menu[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
+  const routeKey = `${pathname}?${searchParams.toString()}`;
+  const [previousRouteKey, setPreviousRouteKey] = useState(routeKey);
   const openMobileMenu = () => setIsOpen(true);
   const closeMobileMenu = () => setIsOpen(false);
+
+  // Close the menu when the route changes. Adjusting state during render is
+  // the React-recommended alternative to an effect that calls setState.
+  if (routeKey !== previousRouteKey) {
+    setPreviousRouteKey(routeKey);
+    setIsOpen(false);
+  }
 
   useEffect(() => {
     const handleResize = () => {
@@ -22,18 +40,14 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [isOpen]);
-
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname, searchParams]);
+  }, []);
 
   return (
     <>
       <button
         onClick={openMobileMenu}
         aria-label="Open mobile menu"
-        className="flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-black transition-colors md:hidden dark:border-neutral-700 dark:text-white"
+        className="flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-neutral-900 transition-colors md:hidden dark:border-neutral-800 dark:text-neutral-100"
       >
         <Bars3Icon className="h-4" />
       </button>
@@ -61,8 +75,9 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
           >
             <Dialog.Panel className="fixed bottom-0 left-0 right-0 top-0 flex h-full w-full flex-col bg-white pb-6 dark:bg-black">
               <div className="p-4">
+                <Dialog.Title className="sr-only">Menu</Dialog.Title>
                 <button
-                  className="mb-4 flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-black transition-colors dark:border-neutral-700 dark:text-white"
+                  className="mb-4 flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-neutral-900 transition-colors dark:border-neutral-800 dark:text-neutral-100"
                   onClick={closeMobileMenu}
                   aria-label="Close mobile menu"
                 >
@@ -78,13 +93,13 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                   <ul className="flex w-full flex-col">
                     {menu.map((item: Menu) => (
                       <li
-                        className="py-2 text-xl text-black transition-colors hover:text-neutral-500 dark:text-white"
+                        className="text-lg font-medium text-neutral-900 transition-colors hover:text-neutral-500 dark:text-neutral-100 dark:hover:text-neutral-400"
                         key={item.title}
                       >
                         <Link
                           href={item.path}
-                          prefetch={true}
                           onClick={closeMobileMenu}
+                          className="block py-3"
                         >
                           {item.title}
                         </Link>

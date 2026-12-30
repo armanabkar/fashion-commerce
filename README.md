@@ -1,59 +1,103 @@
 # Fashion Commerce
 
-A modern, high-performance ecommerce application built with Next.js 15 App Router, designed for scalability, speed, and developer experience.
-
-This project showcases advanced features like React Server Components, Server Actions, Suspense, and Edge rendering — ideal for those looking to learn or demonstrate cutting-edge React and Next.js architecture.
+A modern fashion storefront built with **Next.js 16 (App Router)**, React 19, TypeScript and Tailwind CSS v4. It runs on a local demo catalog in `lib/testData.ts`, so it works without any external service.
 
 ![Screenshot](./fashion-commerce.png)
 
-## 🚀 Features
+## Features
 
-- ⚛️ Next.js App Router
-- 🌎 Optimized for SEO using Next.js's Metadata
-- ⚛️ React Server Components (RSC) and Suspense for seamless rendering
-- 🧠 Server Actions for type-safe mutations and simplified server logic
-- 🌍 Edge Runtime for faster, globally-distributed performance
-- 🗂️ Advanced fetching & caching strategies using App Router patterns
-- 🧾 Dynamic Open Graph (OG) images for social media sharing
-- 🎨 Tailwind CSS for responsive, utility-first styling
-- 🌗 Automatic light/dark mode based on system preferences
-- ✅ Comprehensive test suite with Vitest
+- Next.js 16 App Router with Server Components and Suspense
+- Cache Components + Partial Prefetching (`cacheComponents` + `partialPrefetching`)
+- Server Actions for cart mutations (cookie-backed cart, no database needed)
+- Instant navigation: URL data (`params` / `searchParams`) is read behind `<Suspense>`
+- SEO: metadata, dynamic Open Graph images, JSON-LD product schema, sitemap and robots
+- Tailwind CSS v4 with automatic light/dark mode (system preference)
+- Cookie-backed cart with server-side price resolution (tampered cookies cannot change prices)
+- Demo checkout with shipping options and a client-side order summary
+- Vitest + Testing Library test suite with coverage thresholds
 
-### Project Structure
+## Tech stack
 
-- `app`: Contains the main application code, including pages, components, and layouts.
-- `components`: Reusable UI components, including layout components, product components, and more.
-- `lib`: Utility functions and constants used throughout the application.
-- `pages`: Next.js pages, including the homepage, product pages, and more.
+| Package | Purpose |
+| --- | --- |
+| `next` 16 | Framework, routing, caching, image and OG optimization |
+| `react` / `react-dom` 19 | UI runtime |
+| `tailwindcss` 4 + `@tailwindcss/postcss` | Styling (CSS-first config in `app/globals.css`) |
+| `@headlessui/react` | Accessible cart and mobile-menu dialogs |
+| `@heroicons/react` | Icons |
+| `sonner` | Toast notifications |
+| `vitest` + `@testing-library/react` | Unit and component tests |
 
-### Key Components
+## Project structure
 
-- `ProductGrid`: A reusable component for displaying product grids.
-- `ProductDescription`: A component for displaying product descriptions.
-- `FilterList`: A component for displaying filter lists.
-- `Navbar`: A component for displaying the navigation bar.
+- `app/` — routes, layouts, metadata routes (`sitemap.ts`, `robots.ts`, OG images), error boundaries
+- `components/` — UI: layout, cart, checkout, product gallery, grid/carousel
+- `lib/` — pure logic and data
+  - `lib/types.ts` — shared TypeScript types
+  - `lib/constants.ts` — sorting options, cache tags, defaults
+  - `lib/utils.ts` — `baseUrl`, `createUrl`, env validation
+  - `lib/cart.ts` — pure cookie-cart helpers (`parseStoredCart`, `addLine`, `buildCart`, ...)
+  - `lib/testData.ts` — demo catalog, menu, pages and query helpers
+- `tests/` — Vitest tests mirroring the source layout
+- `public/images/` — local product images
+- `fonts/` — Inter font used by Open Graph image generation
 
-### Styling
+## Getting started
 
-- Tailwind CSS is used for styling, with a custom configuration file (`tailwind.config.js`).
-- Automatic light/dark mode is enabled based on system settings.
+Requirements: Node.js `^22.12.0 || ^24.0.0 || >=26.0.0` and npm `>=10`.
 
-### Getting Started
+```bash
+git clone https://github.com/armanabkar/fashion-commerce.git
+cd fashion-commerce
+npm install
+cp .env.example .env   # optional: the demo works with empty values
+npm run dev
+```
 
-To get started with the application, follow these steps:
+Open [http://localhost:3000](http://localhost:3000).
 
-1. Clone the repository: `git clone https://github.com/armanabkar/fashion-commerce.git`
-2. Install dependencies: `npm install`
-3. Start the application: `npm run dev`
+## Environment variables
 
-### Contributing
+All variables are optional for the demo catalog. Copy `.env.example` to `.env` and fill in what you need:
 
-To contribute to the project, follow these steps:
+| Variable | Description |
+| --- | --- |
+| `COMPANY_NAME` | Company name shown in the footer |
+| `SITE_NAME` | Site name used in titles, OG images and metadata |
+| `HEADER` | Short header label next to the logo |
+| `OWNER_NAME` | Designer name in the footer |
+| `NEXT_PUBLIC_SITE_URL` | Public base URL (keeps its `http://` or `https://` protocol) |
+| `NEXT_PUBLIC_VERCEL_URL` / `VERCEL_URL` | Fallback base URL on Vercel |
 
-1. Fork the repository: `git fork https://github.com/your-username/your-repo-name.git`
-2. Make changes: `git add .` and `git commit -m "your commit message"`
-3. Submit a pull request: `git push origin your-branch-name`
+Never commit `.env`; it is in `.gitignore`.
 
-### License
+### Dev server on the local network
 
-The project is released under the MIT license.
+To open the dev server from another device (for example `http://192.168.1.12:3000`), the host must be listed in `allowedDevOrigins` in `next.config.ts`. This only affects `next dev`; it does not change production behavior.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Run the production build |
+| `npm run lint` | Lint with ESLint (flat config in `eslint.config.mjs`) |
+| `npm run typecheck` | Type-check with `tsc --noEmit` |
+| `npm test` | Run all Vitest tests once |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run coverage` | Run tests with v8 coverage and thresholds |
+| `npm run prettier` | Format files with Prettier |
+| `npm run prettier:check` | Check formatting without writing |
+
+## Notes for contributors
+
+- **Next.js 16 Cache Components** are enabled. Do not call `new Date()` / `Date.now()` in Server Components rendered during prerendering without `"use cache"` (see `components/layout/footer.tsx`) or a Suspense boundary + `await io()`. Do not add `export const runtime = "edge"` to routes; Cache Components require the Node.js runtime.
+- **Instant navigations**: keep `await params` / `await searchParams` inside a `<Suspense>` boundary. Pass the promise down to an async child instead of awaiting at the top of a page (see `app/[page]/page.tsx`, `app/product/[handle]/page.tsx`, `app/search/page.tsx`).
+- **Cart logic** is pure and tested in `lib/cart.ts`. Cookie I/O and `updateTag(TAGS.cart)` live only in `components/cart/actions.ts`.
+- **Tailwind CSS v4** has no `tailwind.config.js`; theme tokens and animations live in `app/globals.css` under `@theme`.
+- **TypeScript** is pinned to 5.9.x because `eslint-config-next@16` declares a peer range of `>=4.8.4 <6.1.0`.
+
+## License
+
+MIT

@@ -39,10 +39,26 @@ describe("Price component", () => {
     expect(getByText("USD")).toHaveClass("custom-currency-class");
   });
 
-  it("passes additional props to the underlying paragraph element", () => {
+  it("passes additional props to the underlying span element", () => {
     const { getByText } = render(
-      <Price amount="10.99" id="price-paragraph" currencyCode={"USD"} />
+      <Price amount="10.99" id="price-label" currencyCode={"USD"} />
     );
-    expect(getByText("$10.99"));
+    expect(getByText("$10.99")).toBeInTheDocument();
+    expect(getByText("$10.99")).toHaveAttribute("id", "price-label");
+    expect(getByText("$10.99").tagName).toBe("SPAN");
+  });
+
+  it("can be placed inside a paragraph without nested <p> elements", () => {
+    const { container } = render(
+      <p data-testid="parent">
+        <Price amount="10.99" currencyCode="USD" />
+      </p>
+    );
+    expect(container.querySelectorAll("p p")).toHaveLength(0);
+  });
+
+  it("renders a non-numeric amount as-is instead of $NaN", () => {
+    const { getByText } = render(<Price amount="N/A" currencyCode={"USD"} />);
+    expect(getByText(/N\/A/)).toBeInTheDocument();
   });
 });

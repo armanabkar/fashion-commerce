@@ -1,24 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import ProductGridItems from "@/components/layout/product-grid-items";
-import { Product } from "@/lib/types";
+import type { Product } from "@/lib/types";
 
-// Mock components used in ProductGridItems
-vi.mock("@/components/grid", () => ({
-  default: {
-    Item: ({
-      children,
-      className,
-    }: {
-      children: React.ReactNode;
-      className: string;
-    }) => (
-      <div data-testid="grid-item" className={className}>
-        {children}
-      </div>
-    ),
-  },
-}));
+type MockLabel = {
+  title: string;
+  amount: string;
+  currencyCode: string;
+};
 
 vi.mock("@/components/grid/tile", () => ({
   GridTileImage: ({
@@ -27,7 +16,7 @@ vi.mock("@/components/grid/tile", () => ({
     src,
   }: {
     alt: string;
-    label: any;
+    label: MockLabel;
     src: string;
   }) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -40,7 +29,6 @@ vi.mock("@/components/grid/tile", () => ({
   ),
 }));
 
-// Mock product data
 const mockProducts: Product[] = [
   {
     id: "1",
@@ -79,15 +67,22 @@ const mockProducts: Product[] = [
 ];
 
 describe("ProductGridItems Component", () => {
-  it("renders the correct number of grid items", () => {
-    render(<ProductGridItems products={mockProducts} />);
+  it("renders one list item per product", () => {
+    render(
+      <ul>
+        <ProductGridItems products={mockProducts} />
+      </ul>
+    );
 
-    const gridItems = screen.getAllByTestId("grid-item");
-    expect(gridItems).toHaveLength(mockProducts.length);
+    expect(screen.getAllByRole("listitem")).toHaveLength(mockProducts.length);
   });
 
   it("renders the correct product links", () => {
-    render(<ProductGridItems products={mockProducts} />);
+    render(
+      <ul>
+        <ProductGridItems products={mockProducts} />
+      </ul>
+    );
 
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(mockProducts.length);
@@ -100,8 +95,12 @@ describe("ProductGridItems Component", () => {
     });
   });
 
-  it("renders the GridTileImage component for each product", () => {
-    render(<ProductGridItems products={mockProducts} />);
+  it("renders the GridTileImage component for each product with sizes", () => {
+    render(
+      <ul>
+        <ProductGridItems products={mockProducts} />
+      </ul>
+    );
 
     const images = screen.getAllByTestId("grid-tile-image");
     expect(images).toHaveLength(mockProducts.length);
@@ -113,10 +112,24 @@ describe("ProductGridItems Component", () => {
   });
 
   it("renders product labels correctly", () => {
-    render(<ProductGridItems products={mockProducts} />);
+    render(
+      <ul>
+        <ProductGridItems products={mockProducts} />
+      </ul>
+    );
 
     mockProducts.forEach((product) => {
       expect(screen.getByLabelText(product.title)).toBeInTheDocument();
     });
+  });
+
+  it("renders nothing for an empty product list", () => {
+    render(
+      <ul data-testid="grid">
+        <ProductGridItems products={[]} />
+      </ul>
+    );
+
+    expect(screen.getByTestId("grid")).toBeEmptyDOMElement();
   });
 });

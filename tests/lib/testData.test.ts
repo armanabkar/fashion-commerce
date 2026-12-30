@@ -1,9 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   products,
   menu,
   homepageItems,
-  cartItems,
   fetchProducts,
 } from "@/lib/testData";
 
@@ -83,43 +82,9 @@ describe("testData", () => {
     });
   });
 
-  describe("cartItems", () => {
-    it("should have a cart with lines and cost", () => {
-      expect(cartItems).toBeDefined();
-      expect(cartItems).toHaveProperty("lines");
-      expect(cartItems).toHaveProperty("cost");
-
-      // Check structure of a cart line
-      const cartLine = cartItems.lines[0];
-      expect(cartLine).toHaveProperty("id");
-      expect(cartLine).toHaveProperty("quantity");
-      expect(cartLine).toHaveProperty("cost");
-      expect(cartLine).toHaveProperty("merchandise");
-      expect(cartLine.merchandise).toHaveProperty("product");
-    });
-
-    it("should calculate total quantity and cost correctly", () => {
-      const totalQuantity = cartItems.lines.reduce(
-        (sum, line) => sum + line.quantity,
-        0
-      );
-      expect(totalQuantity).toBe(cartItems.totalQuantity);
-
-      const totalCost = cartItems.lines.reduce(
-        (sum, line) => sum + parseFloat(line.cost.totalAmount.amount),
-        0
-      );
-      expect(totalCost).toBe(parseFloat(cartItems.cost.totalAmount.amount));
-    });
-  });
-
   describe("fetchProducts", () => {
     it("should return a promise that resolves to a list of products", async () => {
-      vi.useFakeTimers(); // Mock timers for the test
-
-      const promise = fetchProducts();
-      vi.runAllTimers(); // Fast-forward the timer
-      const result = await promise;
+      const result = await fetchProducts();
 
       expect(result).toBeDefined();
       expect(Array.isArray(result)).toBe(true);
@@ -129,8 +94,6 @@ describe("testData", () => {
       expect(product).toHaveProperty("id");
       expect(product).toHaveProperty("title");
       expect(product).toHaveProperty("price");
-
-      vi.useRealTimers(); // Restore real timers
     });
   });
 });
