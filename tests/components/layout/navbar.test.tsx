@@ -9,12 +9,12 @@ vi.mock("@/components/cart", () => ({
 vi.mock("@/components/cart/open-cart", () => ({
   default: () => null,
 }));
-vi.mock("@/components/wishlist", () => ({
+vi.mock("@/components/wishlist/wishlist-link", () => ({
   default: () => <div data-testid="wishlist-link" />,
 }));
-vi.mock("@/components/layout/navbar/search", () => ({
+vi.mock("@/components/layout/navbar/search-input", () => ({
   default: () => null,
-  SearchSkeleton: () => null,
+  SearchInputSkeleton: () => null,
 }));
 vi.mock("@/components/layout/navbar/mobile-menu", () => ({
   default: ({ menu }: { menu: Menu[] }) => (

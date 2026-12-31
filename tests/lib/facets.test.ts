@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { deriveFacetValues, parseProductFilters } from "@/lib/facets";
-import { getAllProducts } from "@/lib/testData";
+import { getAllProducts } from "@/lib/demo-data";
 import type { Product } from "@/lib/types";
 
 const product = (overrides: Partial<Product> = {}): Product => ({

@@ -1,8 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { pricePillClasses } from "@/lib/styles";
 import Price from "@/components/price";
-import { isLowStock } from "@/lib/cart";
+import { isLowStock } from "@/lib/stock";
 import type { Product } from "@/lib/types";
 import {
   discountPercent,
@@ -29,7 +30,7 @@ export function ProductPrice({ product }: { product: Product }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-auto w-auto rounded-full bg-blue-600 px-3 py-2 text-sm font-medium text-white">
+        <div className={`mr-auto w-auto ${pricePillClasses}`}>
           <Price
             amount={amount}
             currencyCode={currencyCode}

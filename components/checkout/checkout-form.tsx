@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
+import { inputClasses, primaryButtonClasses } from "@/lib/styles";
 import type {
   CreateOrderInput,
   ShippingOptionInfo,
@@ -32,9 +33,6 @@ export const DEFAULT_SHIPPING_OPTIONS: ShippingOptionInfo[] = [
 export type PlaceOrderHandler = (
   input: Omit<CreateOrderInput, "lines">
 ) => Promise<{ ok: true; demo?: boolean } | { ok: false; message: string }>;
-
-const inputClasses =
-  "mt-1 h-10 w-full rounded border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-blue-500";
 
 export default function CheckoutForm({
   shippingOption,
@@ -116,7 +114,7 @@ export default function CheckoutForm({
           id="email"
           autoComplete="email"
           required
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="Email Address"
         />
       </div>
@@ -129,7 +127,7 @@ export default function CheckoutForm({
           name="phone"
           id="phone"
           autoComplete="tel"
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="Mobile Phone Number"
         />
       </div>
@@ -147,7 +145,7 @@ export default function CheckoutForm({
           id="firstName"
           autoComplete="given-name"
           required
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="First Name"
         />
       </div>
@@ -161,7 +159,7 @@ export default function CheckoutForm({
           id="lastName"
           autoComplete="family-name"
           required
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="Last Name"
         />
       </div>
@@ -176,7 +174,7 @@ export default function CheckoutForm({
           id="address"
           autoComplete="street-address"
           required
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="Address"
         />
       </div>
@@ -191,7 +189,7 @@ export default function CheckoutForm({
           id="city"
           autoComplete="address-level2"
           required
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="City"
         />
       </div>
@@ -205,7 +203,7 @@ export default function CheckoutForm({
           id="state"
           autoComplete="address-level1"
           placeholder="State"
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
         />
       </div>
 
@@ -219,7 +217,7 @@ export default function CheckoutForm({
           id="zipCode"
           autoComplete="postal-code"
           required
-          className={inputClasses}
+          className={`mt-1 ${inputClasses}`}
           placeholder="ZIP Code"
         />
       </div>
@@ -290,7 +288,7 @@ export default function CheckoutForm({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="my-4 block w-full rounded-full bg-blue-600 px-6 py-3 text-center text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`my-4 block w-full text-center disabled:cursor-not-allowed disabled:opacity-50 ${primaryButtonClasses}`}
           >
             Submit
           </button>

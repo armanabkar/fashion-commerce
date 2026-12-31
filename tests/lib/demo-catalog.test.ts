@@ -6,7 +6,7 @@ import {
   homepageItems,
   products,
   product as detailedProduct,
-} from "@/lib/testData";
+} from "@/lib/demo-data";
 
 describe("catalog helpers", () => {
   describe("getAllProducts", () => {

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { GridTileImage } from "./grid/tile";
+import { GridTileImage } from "./grid/grid-tile-image";
 import { getCarouselProducts } from "@/lib/data";
-import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import { productTileLabel } from "@/lib/utils";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 export async function Carousel() {
@@ -33,13 +33,7 @@ export async function Carousel() {
               >
                 <GridTileImage
                   alt={product.title}
-                  label={{
-                    title: product.title,
-                    amount: product.price,
-                    currencyCode: product.currencyCode,
-                    compareAtAmount: productCompareAtAmount(product),
-                    badge: productBadge(product),
-                  }}
+                  label={productTileLabel(product)}
                   src={product.featuredImage}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"

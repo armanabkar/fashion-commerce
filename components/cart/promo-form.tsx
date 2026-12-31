@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { darkButtonClasses, inputClasses } from "@/lib/styles";
 import { applyPromoCode, removePromoCode } from "./actions";
 
 /**
@@ -64,12 +65,12 @@ export default function PromoForm({ promoCode }: { promoCode?: string }) {
           onChange={(event) => setCode(event.target.value)}
           placeholder="Promo code (try WELCOME10)"
           autoComplete="off"
-          className="h-10 w-full rounded border border-neutral-200 bg-white px-3 text-sm uppercase placeholder:normal-case focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100"
+          className={`uppercase placeholder:normal-case ${inputClasses}`}
         />
         <button
           type="submit"
           disabled={isPending || !code.trim()}
-          className="flex-none rounded-full bg-neutral-900 px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className={darkButtonClasses}
         >
           Apply
         </button>

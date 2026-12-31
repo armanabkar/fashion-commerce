@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import CartModal from "./modal";
+import CartModal from "./cart-modal";
 import { CART_COOKIE, parseStoredCart } from "@/lib/cart";
 import { resolveCart } from "@/lib/data";
 

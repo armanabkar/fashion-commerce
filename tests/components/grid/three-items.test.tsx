@@ -33,7 +33,7 @@ vi.mock("@/lib/data", () => ({
 }));
 
 // Mock `GridTileImage`
-vi.mock("../../../components/grid/tile.tsx", () => ({
+vi.mock("../../../components/grid/grid-tile-image.tsx", () => ({
   GridTileImage: ({
     src,
     alt,
@@ -92,14 +92,15 @@ describe("ThreeItemGrid Component", () => {
 
     const images = screen.getAllByTestId("grid-tile-image");
 
+    // Label key order follows productTileLabel() spread in the component.
     // Validate label props for the primary product
     expect(images[0]).toHaveAttribute(
       "data-label",
       JSON.stringify({
-        position: "center",
         title: "Primary Product",
         amount: "99.99",
         currencyCode: "USD",
+        position: "center",
       })
     );
 
@@ -107,10 +108,10 @@ describe("ThreeItemGrid Component", () => {
     expect(images[1]).toHaveAttribute(
       "data-label",
       JSON.stringify({
-        position: "bottom",
         title: "Secondary Product",
         amount: "49.99",
         currencyCode: "USD",
+        position: "bottom",
       })
     );
 
@@ -118,10 +119,10 @@ describe("ThreeItemGrid Component", () => {
     expect(images[2]).toHaveAttribute(
       "data-label",
       JSON.stringify({
-        position: "bottom",
         title: "Tertiary Product",
         amount: "29.99",
         currencyCode: "USD",
+        position: "bottom",
       })
     );
   });

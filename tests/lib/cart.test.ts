@@ -14,7 +14,7 @@ import {
   setLineQuantity,
   type CartLineCookie,
 } from "@/lib/cart";
-import { product as detailedProduct } from "@/lib/testData";
+import { product as detailedProduct } from "@/lib/demo-data";
 
 const line = (
   handle: string,

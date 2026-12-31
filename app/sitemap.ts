@@ -15,8 +15,7 @@ const validLastModified = (value: string): Date => {
  * value is stable while prerendering under Cache Components.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await getAllProducts();
-  const pages = await getPages();
+  const [products, pages] = await Promise.all([getAllProducts(), getPages()]);
   const newest = [...products, ...pages]
     .map((item) => validLastModified(item.updatedAt).getTime())
     .reduce((latest, time) => Math.max(latest, time), 0);

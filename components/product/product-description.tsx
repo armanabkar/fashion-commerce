@@ -2,6 +2,7 @@ import { AddToCart } from "@/components/cart/add-to-cart";
 import Price from "@/components/price";
 import Prose from "@/components/prose";
 import { Suspense } from "react";
+import { pricePillClasses } from "@/lib/styles";
 import { VariantSelector } from "./variant-selector";
 import { ProductPrice } from "./product-price";
 import { Product } from "@/lib/types";
@@ -40,7 +41,7 @@ export function ProductDescription({ product }: { product: Product }) {
         </h1>
         <Suspense
           fallback={
-            <div className="mr-auto w-auto rounded-full bg-blue-600 px-3 py-2 text-sm font-medium text-white">
+            <div className={`mr-auto w-auto ${pricePillClasses}`}>
               <Price
                 amount={price}
                 currencyCode={currencyCode}

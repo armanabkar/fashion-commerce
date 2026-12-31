@@ -18,8 +18,10 @@ async function getCopyrightYear(): Promise<number> {
 }
 
 export default async function Footer() {
-  const menu = await getMenu();
-  const currentYear = await getCopyrightYear();
+  const [menu, currentYear] = await Promise.all([
+    getMenu(),
+    getCopyrightYear(),
+  ]);
   const copyrightDate = 2024 + (currentYear > 2024 ? `-${currentYear}` : "");
   const copyrightName = COMPANY_NAME || SITE_NAME || "";
 

@@ -2,8 +2,8 @@ import { cache } from "react";
 import { buildCart, findVariantInProduct, type StoredCart } from "../cart";
 import type { Cart, Product } from "../types";
 import { getDataConfig } from "./config";
-import { demoRepository } from "./demo";
-import { createHttpRepository } from "./http";
+import { demoRepository } from "./demo-repository";
+import { createHttpRepository } from "./http-repository";
 import type {
   CreateOrderInput,
   FetchProductsOptions,
@@ -15,7 +15,7 @@ import type {
  *
  * Import from `@/lib/data` in Server Components, Server Actions and route
  * files (pages, sitemap, metadata, …) — never in Client Components, and
- * never import `lib/testData` or a backend SDK directly. The functions
+ * never import `lib/demo-data` or a backend SDK directly. The functions
  * below are memoized per request with React `cache()`, and the adapter is
  * selected from `DATA_SOURCE` / `BACKEND_API_URL` on every call so the
  * demo catalog (`demo`, default) and a real backend (`http`) are a

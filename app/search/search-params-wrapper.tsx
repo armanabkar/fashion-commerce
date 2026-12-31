@@ -13,7 +13,7 @@ import { Fragment } from "react";
  * search query changes, the children are not re-rendered by
  * default, so we need to add a key to force a re-render.
  */
-export default function ChildrenWrapper({
+export default function SearchParamsWrapper({
   children,
 }: {
   children: React.ReactNode;

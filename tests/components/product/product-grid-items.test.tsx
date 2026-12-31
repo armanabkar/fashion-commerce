@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import ProductGridItems from "@/components/layout/product-grid-items";
+import ProductGridItems from "@/components/product/product-grid-items";
 import type { Product } from "@/lib/types";
 
 type MockLabel = {
@@ -9,7 +9,7 @@ type MockLabel = {
   currencyCode: string;
 };
 
-vi.mock("@/components/grid/tile", () => ({
+vi.mock("@/components/grid/grid-tile-image", () => ({
   GridTileImage: ({
     alt,
     label,

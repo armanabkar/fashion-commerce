@@ -3,31 +3,51 @@
 import { HeartIcon } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
 import { useState, useSyncExternalStore } from "react";
+import { outlineButtonClasses } from "@/lib/styles";
 import { toggleWishlist } from "./actions";
 import { parseStoredWishlist, WISHLIST_COOKIE } from "@/lib/wishlist";
 
 const CHANGED_EVENT = "wishlist-changed";
+
+// Every tile renders a heart; share ONE set of window listeners and one
+// cached cookie parse across all of them instead of per-instance work.
+const listeners = new Set<() => void>();
+let attached = false;
+
+const subscribe = (onStoreChange: () => void) => {
+  listeners.add(onStoreChange);
+  if (!attached) {
+    attached = true;
+    const notify = () => listeners.forEach((listener) => listener());
+    window.addEventListener("storage", notify);
+    window.addEventListener(CHANGED_EVENT, notify);
+    window.addEventListener("focus", notify);
+  }
+  return () => {
+    listeners.delete(onStoreChange);
+  };
+};
+
+let cachedCookieValue: string | undefined;
+let cachedHandles: string[] = [];
 
 const readCookieSaved = (handle: string): boolean => {
   const match = document.cookie
     .split(";")
     .map((entry) => entry.trim())
     .find((entry) => entry.startsWith(`${WISHLIST_COOKIE}=`));
-  const raw = match
-    ? decodeURIComponent(match.slice(WISHLIST_COOKIE.length + 1))
-    : undefined;
-  return parseStoredWishlist(raw).handles.includes(handle);
-};
-
-const subscribe = (onStoreChange: () => void) => {
-  window.addEventListener("storage", onStoreChange);
-  window.addEventListener(CHANGED_EVENT, onStoreChange);
-  window.addEventListener("focus", onStoreChange);
-  return () => {
-    window.removeEventListener("storage", onStoreChange);
-    window.removeEventListener(CHANGED_EVENT, onStoreChange);
-    window.removeEventListener("focus", onStoreChange);
-  };
+  const encoded = match ? match.slice(WISHLIST_COOKIE.length + 1) : undefined;
+  if (encoded !== cachedCookieValue) {
+    cachedCookieValue = encoded;
+    try {
+      cachedHandles = parseStoredWishlist(
+        encoded ? decodeURIComponent(encoded) : undefined
+      ).handles;
+    } catch {
+      cachedHandles = [];
+    }
+  }
+  return cachedHandles.includes(handle);
 };
 
 /**
@@ -75,7 +95,7 @@ export function WishlistButton({
         aria-label={label}
         aria-pressed={saved}
         onClick={onToggle}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-neutral-300 px-6 py-3 text-sm font-medium transition-colors hover:border-neutral-900 dark:border-neutral-700 dark:hover:border-white"
+        className={`mt-3 ${outlineButtonClasses}`}
       >
         <Icon
           className={`h-5 w-5 ${saved ? "text-red-500" : ""}`}

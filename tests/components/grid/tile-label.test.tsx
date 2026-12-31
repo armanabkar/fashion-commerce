@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import Label from "@/components/label";
+import TileLabel from "@/components/grid/tile-label";
 
-vi.mock("../../components/price.tsx", () => ({
+vi.mock("../../../components/price.tsx", () => ({
   default: ({
     amount,
     currencyCode,
@@ -18,7 +18,9 @@ vi.mock("../../components/price.tsx", () => ({
 
 describe("Label Component", () => {
   it("renders the title and price correctly", () => {
-    render(<Label title="Product Title" amount="19.99" currencyCode="USD" />);
+    render(
+      <TileLabel title="Product Title" amount="19.99" currencyCode="USD" />
+    );
 
     // Assert title is rendered
     const titleElement = screen.getByText("Product Title");
@@ -32,7 +34,7 @@ describe("Label Component", () => {
 
   it("applies default bottom positioning classes", () => {
     render(
-      <Label title="Default Position" amount="29.99" currencyCode="USD" />
+      <TileLabel title="Default Position" amount="29.99" currencyCode="USD" />
     );
 
     const container = screen.getByText("Default Position").closest("div");
@@ -44,7 +46,7 @@ describe("Label Component", () => {
 
   it("applies center positioning classes when position is 'center'", () => {
     render(
-      <Label
+      <TileLabel
         title="Centered Label"
         amount="39.99"
         currencyCode="USD"
@@ -59,7 +61,9 @@ describe("Label Component", () => {
   });
 
   it("renders with the dark mode styles", () => {
-    render(<Label title="Dark Mode Test" amount="49.99" currencyCode="USD" />);
+    render(
+      <TileLabel title="Dark Mode Test" amount="49.99" currencyCode="USD" />
+    );
 
     const label = screen.getByText("Dark Mode Test").closest("div");
     expect(label).toHaveClass(
@@ -70,7 +74,7 @@ describe("Label Component", () => {
   it("handles long titles gracefully", () => {
     const longTitle =
       "This is a very long product title that should be truncated properly.";
-    render(<Label title={longTitle} amount="59.99" currencyCode="USD" />);
+    render(<TileLabel title={longTitle} amount="59.99" currencyCode="USD" />);
 
     const titleElement = screen.getByText(longTitle);
     expect(titleElement).toBeInTheDocument();

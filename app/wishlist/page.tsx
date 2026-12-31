@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { primaryButtonClasses } from "@/lib/styles";
 import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -44,7 +45,7 @@ async function WishlistItems() {
         </p>
         <Link
           href="/search"
-          className="mt-4 inline-block rounded-full bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+          className={`mt-4 inline-block ${primaryButtonClasses}`}
         >
           Start shopping
         </Link>

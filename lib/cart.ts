@@ -1,6 +1,17 @@
-import { DEFAULT_OPTION, LOW_STOCK_THRESHOLD } from "./constants";
-import { getProductByHandle } from "./testData";
-import type { Cart, CartItem, Money, Product, ProductVariant } from "./types";
+import { DEFAULT_OPTION } from "./constants";
+import { MAX_CART_QUANTITY, isVariantInStock, stockLimit } from "./stock";
+import { getProductByHandle } from "./demo-data";
+import type { Cart, CartItem, Money, Product } from "./types";
+
+// Stock helpers live in lib/stock.ts (no demo-data import) so Client
+// Components can use them without enlarging the browser bundle;
+// re-exported here for existing server-side callers/tests.
+export {
+  MAX_CART_QUANTITY,
+  isVariantInStock,
+  stockLimit,
+  isLowStock,
+} from "./stock";
 
 /**
  * NOTE FOR FUTURE AGENTS
@@ -19,7 +30,7 @@ import type { Cart, CartItem, Money, Product, ProductVariant } from "./types";
  * - buildCart re-resolves every line against the catalog and ignores
  *   unavailable products/variants, so a tampered cookie can never invent
  *   a price, a product, or an out-of-stock purchase. The resolver defaults
- *   to the demo catalog (`lib/testData.ts`); server code passes one backed
+ *   to the demo catalog (`lib/demo-data.ts`); server code passes one backed
  *   by `lib/data` so the configured backend stays the source of truth.
  * - Quantities are capped at a variant's `quantityAvailable` when the
  *   catalog tracks stock; lines are dropped at zero stock.
@@ -35,7 +46,6 @@ import type { Cart, CartItem, Money, Product, ProductVariant } from "./types";
  * catalog, so a tampered cookie can never invent prices.
  */
 export const CART_COOKIE = "cart";
-export const MAX_CART_QUANTITY = 999;
 export const MAX_CART_LINES = 50;
 
 export type CartLineCookie = {
@@ -217,28 +227,6 @@ export const setLineQuantity = (
 
 /** Resolves a product by handle; defaults to the demo catalog. */
 export type ProductResolver = (handle: string) => Product | undefined;
-
-/**
- * A variant is purchasable when it is marked available for sale and —
- * when the catalog tracks stock — at least one unit remains.
- */
-export const isVariantInStock = (variant: ProductVariant): boolean =>
-  variant.availableForSale &&
-  (variant.quantityAvailable === undefined || variant.quantityAvailable > 0);
-
-/** Max units that may be carted for a variant (stock, else the global cap). */
-export const stockLimit = (variant: ProductVariant): number =>
-  variant.quantityAvailable === undefined
-    ? MAX_CART_QUANTITY
-    : Math.max(0, Math.min(variant.quantityAvailable, MAX_CART_QUANTITY));
-
-export const isLowStock = (
-  variant: ProductVariant,
-  threshold: number = LOW_STOCK_THRESHOLD
-): boolean =>
-  variant.quantityAvailable !== undefined &&
-  variant.quantityAvailable > 0 &&
-  variant.quantityAvailable <= threshold;
 
 /**
  * Finds a purchasable variant on an already-resolved product.

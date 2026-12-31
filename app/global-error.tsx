@@ -1,4 +1,5 @@
 "use client";
+import { primaryButtonClasses } from "@/lib/styles";
 
 import "./globals.css";
 
@@ -27,7 +28,7 @@ export default function GlobalError({
             issue, please try your action again.
           </p>
           <button
-            className="mx-auto mt-6 flex w-full items-center justify-center rounded-full bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            className={`mx-auto mt-6 flex w-full items-center justify-center ${primaryButtonClasses}`}
             onClick={reset}
           >
             Try Again

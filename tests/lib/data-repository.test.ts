@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { filterAndSortProducts, paginateProducts } from "@/lib/data/repository";
-import { demoRepository } from "@/lib/data/demo";
-import { normalizeProduct } from "@/lib/data/http";
-import { getAllProducts } from "@/lib/testData";
+import { demoRepository } from "@/lib/data/demo-repository";
+import { normalizeProduct } from "@/lib/data/http-repository";
+import { getAllProducts } from "@/lib/demo-data";
 
 describe("filterAndSortProducts facets", () => {
   it("filters by size and color variant options", () => {

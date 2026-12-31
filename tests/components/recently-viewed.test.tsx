@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import RecentlyViewed from "@/components/recently-viewed";
 import type { Product } from "@/lib/types";
 
-vi.mock("@/components/grid/tile", () => ({
+vi.mock("@/components/grid/grid-tile-image", () => ({
   GridTileImage: ({ alt, src }: { alt: string; src: string }) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img alt={alt} src={src} />

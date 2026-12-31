@@ -1,8 +1,8 @@
-import { GridTileImage } from "./tile";
+import { GridTileImage } from "./grid-tile-image";
 import Link from "next/link";
 import { Product } from "@/lib/types";
 import { getHomepageItems } from "@/lib/data";
-import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import { productTileLabel } from "@/lib/utils";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 function ThreeItemGridItem({
@@ -40,12 +40,8 @@ function ThreeItemGridItem({
           fetchPriority={isPriority ? "high" : "auto"}
           alt={item.title}
           label={{
+            ...productTileLabel(item),
             position: size === "full" ? "center" : "bottom",
-            title: item.title,
-            amount: item.price,
-            currencyCode: item.currencyCode,
-            compareAtAmount: productCompareAtAmount(item),
-            badge: productBadge(item),
           }}
         />
       </Link>

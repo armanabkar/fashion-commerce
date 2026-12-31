@@ -4,10 +4,10 @@ import LogoSquare from "@/components/logo-square";
 import Link from "next/link";
 import { Suspense } from "react";
 import MobileMenu from "./mobile-menu";
-import Search, { SearchSkeleton } from "./search";
+import SearchInput, { SearchInputSkeleton } from "./search-input";
 import { Menu } from "@/lib/types";
 import { collectionLinks } from "@/lib/collections";
-import WishlistLink from "@/components/wishlist";
+import WishlistLink from "@/components/wishlist/wishlist-link";
 const { HEADER } = process.env;
 
 export default function Navbar() {
@@ -58,8 +58,8 @@ export default function Navbar() {
           ) : null}
         </div>
         <div className="hidden justify-center md:flex md:w-1/3">
-          <Suspense fallback={<SearchSkeleton />}>
-            <Search />
+          <Suspense fallback={<SearchInputSkeleton />}>
+            <SearchInput />
           </Suspense>
         </div>
         <div className="flex items-center justify-end gap-1 md:w-1/3">

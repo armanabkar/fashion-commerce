@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GridTileImage } from "@/components/grid/tile";
+import { GridTileImage } from "@/components/grid/grid-tile-image";
 import Footer from "@/components/layout/footer";
 import { Gallery } from "@/components/product/gallery";
 import { ProductDescription } from "@/components/product/product-description";
@@ -10,8 +10,8 @@ import { getAllProducts, getProductByHandle } from "@/lib/data";
 import { HIDDEN_PRODUCT_TAG } from "@/lib/constants";
 import type { Product } from "@/lib/types";
 import {
-  productBadge,
-  productCompareAtAmount,
+  productSummary,
+  productTileLabel,
   rankRelatedProducts,
 } from "@/lib/utils";
 import { COLLECTIONS } from "@/lib/collections";
@@ -191,7 +191,12 @@ function ProductBreadcrumb({ product }: { product: Product }) {
 
 async function RecentlyViewedProducts({ product }: { product: Product }) {
   const products = await getAllProducts();
-  return <RecentlyViewed products={products} recordHandle={product.handle} />;
+  return (
+    <RecentlyViewed
+      products={products.map(productSummary)}
+      recordHandle={product.handle}
+    />
+  );
 }
 
 async function RelatedProducts({ product }: { product: Product }) {
@@ -217,13 +222,7 @@ async function RelatedProducts({ product }: { product: Product }) {
             >
               <GridTileImage
                 alt={item.title}
-                label={{
-                  title: item.title,
-                  amount: item.price,
-                  currencyCode: item.currencyCode,
-                  compareAtAmount: productCompareAtAmount(item),
-                  badge: productBadge(item),
-                }}
+                label={productTileLabel(item)}
                 src={item.featuredImage}
                 fill
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, (min-width: 475px) 50vw, 100vw"

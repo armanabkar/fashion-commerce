@@ -8,7 +8,7 @@ import {
   menu,
   pages,
   products,
-} from "../testData";
+} from "../demo-data";
 import { filterAndSortProducts, paginateProducts } from "./repository";
 import type {
   FetchProductsOptions,
@@ -18,7 +18,7 @@ import type {
 } from "./repository";
 
 /**
- * Demo adapter: serves the local catalog from `lib/testData.ts`.
+ * Demo adapter: serves the local catalog from `lib/demo-data.ts`.
  *
  * This is the default (`DATA_SOURCE` unset or `demo`), so the shop keeps
  * working with no backend, database or API keys — exactly as before the

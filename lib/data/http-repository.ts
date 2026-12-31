@@ -7,7 +7,7 @@ import type {
   ProductVariant,
   SizeGuide,
 } from "../types";
-import { DEMO_SHIPPING_OPTIONS } from "./demo";
+import { DEMO_SHIPPING_OPTIONS } from "./demo-repository";
 import { filterAndSortProducts, paginateProducts } from "./repository";
 import { normalizePromoCode } from "../cart";
 import type {

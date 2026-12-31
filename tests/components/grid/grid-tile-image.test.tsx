@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import { GridTileImage } from "@/components/grid/tile";
+import { GridTileImage } from "@/components/grid/grid-tile-image";
 
 // Mock Next.js `Image` component
 vi.mock("next/image", () => ({
@@ -11,7 +11,7 @@ vi.mock("next/image", () => ({
 }));
 
 // Mock `Label` component
-vi.mock("../../../components/label.tsx", () => ({
+vi.mock("../../../components/grid/tile-label.tsx", () => ({
   default: ({
     title,
     amount,

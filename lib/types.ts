@@ -37,6 +37,22 @@ export type SizeGuide = {
   rows: Array<{ size: string; [measurement: string]: string }>;
 };
 
+/**
+ * Lightweight product shape for client components (recently-viewed
+ * rail): only what tiles render. Passing full Product objects to the
+ * client serializes variants/images/descriptions into the RSC payload
+ * for no reason — map through `productSummary` in lib/utils instead.
+ */
+export type ProductSummary = {
+  handle: string;
+  title: string;
+  price: string;
+  currencyCode: string;
+  featuredImage: string;
+  compareAtPrice?: string;
+  tags: string[];
+};
+
 export type SEO = {
   title: string;
   description: string;

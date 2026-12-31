@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
-import { getAllProducts, pages } from "@/lib/testData";
+import { getAllProducts, pages } from "@/lib/demo-data";
 import { baseUrl } from "@/lib/utils";
 
 describe("sitemap", () => {

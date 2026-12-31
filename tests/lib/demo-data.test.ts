@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  products,
-  menu,
-  homepageItems,
-  fetchProducts,
-} from "@/lib/testData";
+import { products, menu, homepageItems, fetchProducts } from "@/lib/demo-data";
 
 describe("testData", () => {
   describe("products", () => {

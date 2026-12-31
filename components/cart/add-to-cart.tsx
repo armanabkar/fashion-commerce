@@ -3,16 +3,16 @@
 import { useActionState, useState } from "react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
+import { primaryButtonClasses } from "@/lib/styles";
 import { addItem } from "@/components/cart/actions";
 import LoadingDots from "@/components/loading-dots";
-import { isVariantInStock, stockLimit } from "@/lib/cart";
+import { isVariantInStock, stockLimit } from "@/lib/stock";
 import { ProductVariant } from "@/lib/types";
 import { matchVariant } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
 import { useFormStatus } from "react-dom";
 
-const buttonClasses =
-  "relative flex w-full items-center justify-center rounded-full bg-blue-600 px-6 py-3 text-sm font-medium text-white transition-opacity";
+const buttonClasses = `relative flex w-full items-center justify-center ${primaryButtonClasses}`;
 const disabledClasses = "cursor-not-allowed opacity-60 hover:opacity-60";
 
 function SubmitButton({

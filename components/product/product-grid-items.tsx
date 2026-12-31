@@ -1,7 +1,7 @@
-import { GridTileImage } from "@/components/grid/tile";
+import { GridTileImage } from "@/components/grid/grid-tile-image";
 import Link from "next/link";
 import { Product } from "@/lib/types";
-import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import { productTileLabel } from "@/lib/utils";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 export default function ProductGridItems({
@@ -23,13 +23,7 @@ export default function ProductGridItems({
           >
             <GridTileImage
               alt={product.title}
-              label={{
-                title: product.title,
-                amount: product.price,
-                currencyCode: product.currencyCode,
-                compareAtAmount: productCompareAtAmount(product),
-                badge: productBadge(product),
-              }}
+              label={productTileLabel(product)}
               src={product.featuredImage}
               fill
               sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"

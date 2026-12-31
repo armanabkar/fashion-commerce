@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
-import { GridTileImage } from "@/components/grid/tile";
+import { GridTileImage } from "@/components/grid/grid-tile-image";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
-import type { Product } from "@/lib/types";
-import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import type { ProductSummary } from "@/lib/types";
+import { productTileLabel } from "@/lib/utils";
 
 const STORAGE_KEY = "recently-viewed";
 const CHANGED_EVENT = "recently-viewed-changed";
@@ -62,7 +62,8 @@ export default function RecentlyViewed({
   recordHandle,
   title = "Recently Viewed",
 }: {
-  products: Product[];
+  /** Lightweight summaries — see ProductSummary in lib/types.ts. */
+  products: ProductSummary[];
   recordHandle?: string;
   title?: string;
 }) {
@@ -89,7 +90,7 @@ export default function RecentlyViewed({
   const viewed = stored
     .filter((handle) => handle !== recordHandle)
     .map((handle) => byHandle.get(handle))
-    .filter((product): product is Product => Boolean(product))
+    .filter((product): product is ProductSummary => Boolean(product))
     .slice(0, MAX_RECENT);
 
   if (!viewed.length) return null;
@@ -112,13 +113,7 @@ export default function RecentlyViewed({
             >
               <GridTileImage
                 alt={item.title}
-                label={{
-                  title: item.title,
-                  amount: item.price,
-                  currencyCode: item.currencyCode,
-                  compareAtAmount: productCompareAtAmount(item),
-                  badge: productBadge(item),
-                }}
+                label={productTileLabel(item)}
                 src={item.featuredImage}
                 fill
                 sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, (min-width: 475px) 50vw, 100vw"

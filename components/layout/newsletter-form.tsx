@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { darkButtonClasses, inputClasses } from "@/lib/styles";
 import { subscribeToNewsletter } from "./newsletter-actions";
 
 /** Footer newsletter signup (demo: records nothing, see newsletter-actions). */
@@ -41,12 +42,12 @@ export default function NewsletterForm() {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Email address"
           autoComplete="email"
-          className="h-10 w-full min-w-0 rounded border border-neutral-200 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100"
+          className={`min-w-0 ${inputClasses}`}
         />
         <button
           type="submit"
           disabled={isPending || !email.trim()}
-          className="flex-none rounded-full bg-neutral-900 px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className={darkButtonClasses}
         >
           {isPending ? "Joining…" : "Join"}
         </button>

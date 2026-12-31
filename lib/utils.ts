@@ -1,7 +1,7 @@
 import { ReadonlyURLSearchParams } from "next/navigation";
 import { FREE_SHIPPING_THRESHOLD } from "./constants";
 import { COLLECTIONS } from "./collections";
-import type { Product, ProductVariant } from "./types";
+import type { Product, ProductSummary, ProductVariant } from "./types";
 
 /**
  * `baseUrl` is the absolute origin used for metadataBase, sitemap and robots.
@@ -92,7 +92,10 @@ export const matchVariant = (
 };
 
 /** Product-level compare-at amount (explicit field, else first sale variant). */
-export const productCompareAtAmount = (product: Product): string | undefined =>
+export const productCompareAtAmount = (product: {
+  compareAtPrice?: string;
+  variants?: { compareAtPrice?: { amount: string } }[];
+}): string | undefined =>
   product.compareAtPrice ||
   product.variants?.find((variant) => variant.compareAtPrice)?.compareAtPrice
     ?.amount;
@@ -101,7 +104,9 @@ export const productCompareAtAmount = (product: Product): string | undefined =>
  * Merchandising badge for product tiles: tag-driven ("bestseller" wins
  * over "new"), matching how backends commonly tag featured items.
  */
-export const productBadge = (product: Product): string | undefined => {
+export const productBadge = (product: {
+  tags?: string[];
+}): string | undefined => {
   const tags = product.tags ?? [];
   if (tags.includes("bestseller")) return "Bestseller";
   if (tags.includes("new")) return "New";
@@ -169,6 +174,40 @@ export const rankRelatedProducts = (
     .slice(0, limit)
     .map(({ item }) => item);
 };
+
+/** Maps a full product to the lightweight client-safe summary shape. */
+export const productSummary = (product: Product): ProductSummary => {
+  const compareAtAmount = productCompareAtAmount(product);
+  return {
+    handle: product.handle,
+    title: product.title,
+    price: product.price,
+    currencyCode: product.currencyCode,
+    featuredImage: product.featuredImage,
+    ...(compareAtAmount ? { compareAtPrice: compareAtAmount } : {}),
+    tags: product.tags ?? [],
+  };
+};
+
+/**
+ * Label props for GridTileImage, shared by every tile caller (grid,
+ * carousel, homepage, related, recently viewed) so sale/badge display
+ * stays consistent. Callers may spread this and add `position`.
+ */
+export const productTileLabel = (product: {
+  title: string;
+  price: string;
+  currencyCode: string;
+  compareAtPrice?: string;
+  tags?: string[];
+  variants?: { compareAtPrice?: { amount: string } }[];
+}) => ({
+  title: product.title,
+  amount: product.price,
+  currencyCode: product.currencyCode,
+  compareAtAmount: productCompareAtAmount(product),
+  badge: productBadge(product),
+});
 
 /** Percent saved when compareAtPrice is higher than price, else undefined. */
 export const discountPercent = (

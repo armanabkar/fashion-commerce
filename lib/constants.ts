@@ -43,7 +43,7 @@ export const sorting: SortFilterItem[] = [
 export const TAGS = {
   cart: "cart",
   wishlist: "wishlist",
-  // Cache tags for backend-backed reads (see lib/data/http.ts). A future
+  // Cache tags for backend-backed reads (see lib/data/http-repository.ts). A future
   // admin UI or webhook can call `revalidateTag(TAGS.products)` after a
   // product change instead of waiting for the fetch TTL to expire.
   products: "products",

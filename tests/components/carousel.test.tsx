@@ -31,7 +31,7 @@ type MockLabel = {
 };
 
 // Mock GridTileImage component
-vi.mock("@/components/grid/tile.tsx", () => ({
+vi.mock("@/components/grid/grid-tile-image.tsx", () => ({
   GridTileImage: ({
     alt,
     label,

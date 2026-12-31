@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useEffect, useState } from "react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import Search, { SearchSkeleton } from "./search";
+import SearchInput, { SearchInputSkeleton } from "./search-input";
 import { Menu } from "@/lib/types";
 
 /**
@@ -85,8 +85,8 @@ export default function MobileMenu({ menu }: { menu: Menu[] }) {
                 </button>
 
                 <div className="mb-4 w-full">
-                  <Suspense fallback={<SearchSkeleton />}>
-                    <Search />
+                  <Suspense fallback={<SearchInputSkeleton />}>
+                    <SearchInput />
                   </Suspense>
                 </div>
                 {menu.length ? (

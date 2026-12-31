@@ -7,7 +7,7 @@ import {
   rankRelatedProducts,
 } from "@/lib/utils";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
-import { getAllProducts } from "@/lib/testData";
+import { getAllProducts } from "@/lib/demo-data";
 import type { Product } from "@/lib/types";
 
 const product = (overrides: Partial<Product> = {}): Product => ({

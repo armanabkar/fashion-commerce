@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import Image from "next/image";
-import Label from "../label";
+import TileLabel from "./tile-label";
 import type { ComponentProps } from "react";
 
 export function GridTileImage({
@@ -52,7 +52,7 @@ export function GridTileImage({
         </span>
       ) : null}
       {label ? (
-        <Label
+        <TileLabel
           title={label.title}
           amount={label.amount}
           currencyCode={label.currencyCode}

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { darkButtonSmClasses, inputCompactClasses } from "@/lib/styles";
 import { createUrl } from "@/lib/utils";
 
 const headingClasses =
@@ -155,7 +156,7 @@ export default function Facets({
               placeholder="Min"
               value={minPrice}
               onChange={(event) => setMinPrice(event.target.value)}
-              className="w-full min-w-0 rounded border border-neutral-200 bg-white px-2 py-1.5 text-sm focus:border-blue-600 focus:outline-hidden dark:border-neutral-800 dark:bg-black dark:text-neutral-100"
+              className={inputCompactClasses}
             />
             <span aria-hidden="true">–</span>
             <label className="sr-only" htmlFor="facet-max-price">
@@ -170,12 +171,9 @@ export default function Facets({
               placeholder="Max"
               value={maxPrice}
               onChange={(event) => setMaxPrice(event.target.value)}
-              className="w-full min-w-0 rounded border border-neutral-200 bg-white px-2 py-1.5 text-sm focus:border-blue-600 focus:outline-hidden dark:border-neutral-800 dark:bg-black dark:text-neutral-100"
+              className={inputCompactClasses}
             />
-            <button
-              type="submit"
-              className="flex-none rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 dark:bg-white dark:text-neutral-900"
-            >
+            <button type="submit" className={darkButtonSmClasses}>
               Apply
             </button>
           </div>

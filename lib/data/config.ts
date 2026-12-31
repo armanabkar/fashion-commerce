@@ -6,7 +6,7 @@
  * prefixed with `NEXT_PUBLIC_`, so the token never reaches the browser.
  *
  * - `DATA_SOURCE` — `demo` (default) serves the local catalog in
- *   `lib/testData.ts`; `http` talks to a real backend over REST.
+ *   `lib/demo-data.ts`; `http` talks to a real backend over REST.
  * - `BACKEND_API_URL` — base URL of that backend (required for `http`),
  *   e.g. `https://api.example.com` or `http://localhost:4000/api`.
  * - `BACKEND_API_TOKEN` — optional bearer token sent to the backend.

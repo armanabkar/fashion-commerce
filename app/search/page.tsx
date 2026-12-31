@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Grid from "@/components/grid";
-import ProductGridItems from "@/components/layout/product-grid-items";
+import ProductGridItems from "@/components/product/product-grid-items";
 import { PRODUCTS_PAGE_SIZE, defaultSort, sorting } from "@/lib/constants";
 import { fetchProductsPage } from "@/lib/data";
 import { parseProductFilters } from "@/lib/facets";

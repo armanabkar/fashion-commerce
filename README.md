@@ -45,7 +45,7 @@ A modern storefront for a fashion/shop demo built with **Next.js 16 (App Router)
   - `lib/cart.ts` — pure cookie-cart helpers (`parseStoredCart`, `addLine`, `buildCart`, ...)
   - `lib/collections.ts` — collection slugs, titles and keyword matching (single source of truth)
   - `lib/data/` — server-only data layer: `repository.ts` (the `StoreRepository` contract every page uses), `config.ts` (env-based source selection), `demo.ts` (local catalog adapter), `http.ts` (REST backend adapter), `index.ts` (cached entry point)
-  - `lib/testData.ts` — demo catalog fixtures, menu, pages and query helpers (only read by the demo adapter and tests)
+  - `lib/demo-data.ts` — demo catalog fixtures, menu, pages and query helpers (only read by the demo adapter and tests)
 - `tests/` — Vitest tests mirroring the source layout
 - `public/images/` — local product images
 - `fonts/` — Inter font used by Open Graph image generation
@@ -92,8 +92,8 @@ Pages and components never read fixtures or a vendor SDK directly. They import c
 
 | Mode   | Adapter                    | Behaviour                                                                 |
 | ------ | -------------------------- | ------------------------------------------------------------------------- |
-| `demo` | `lib/data/demo.ts`         | Local catalog in `lib/testData.ts`. Default; works offline, no keys.      |
-| `http` | `lib/data/http.ts`         | REST calls to `BACKEND_API_URL` (optional `BACKEND_API_TOKEN` bearer).   |
+| `demo` | `lib/data/demo-repository.ts`         | Local catalog in `lib/demo-data.ts`. Default; works offline, no keys.      |
+| `http` | `lib/data/http-repository.ts`         | REST calls to `BACKEND_API_URL` (optional `BACKEND_API_TOKEN` bearer).   |
 
 To go live with an HTTP backend, set in `.env` (all server-only) and restart:
 
@@ -104,7 +104,7 @@ BACKEND_API_TOKEN=...            # optional
 NEXT_PUBLIC_SITE_URL=https://shop.example.com
 ```
 
-The backend contract the HTTP adapter expects (full details in `lib/data/http.ts`): `GET /products` (optional `?query&sortKey&reverse&collection&sizes&colors&minPrice&maxPrice&inStockOnly&onSaleOnly`), `GET /products/:handle`, `GET /homepage-items`, `GET /menu`, `GET /pages`, `GET /shipping-options`, `GET /tax-rate`, `GET /promo-codes/:code`, `POST /orders`, `POST /newsletter` ({email}). Products are the `Product` DTO in `lib/types.ts` (including `quantityAvailable`, `compareAtPrice`, `details`, `sizeGuide` on variants/products when present); the adapter tolerates common aliases (`slug`, `name`, `image`, `{products: [...]}` envelopes, missing variants/SEO) and synthesizes a default variant like the demo catalog does. Reads are cached 60s and tagged (`products`/`pages`) for `revalidateTag`. Product images from the backend host are allowed in `next.config.ts` automatically. The backend must re-price and re-check stock server-side on `POST /orders` — the client only ever sends line references and contact/shipping fields, never prices.
+The backend contract the HTTP adapter expects (full details in `lib/data/http-repository.ts`): `GET /products` (optional `?query&sortKey&reverse&collection&sizes&colors&minPrice&maxPrice&inStockOnly&onSaleOnly`), `GET /products/:handle`, `GET /homepage-items`, `GET /menu`, `GET /pages`, `GET /shipping-options`, `GET /tax-rate`, `GET /promo-codes/:code`, `POST /orders`, `POST /newsletter` ({email}). Products are the `Product` DTO in `lib/types.ts` (including `quantityAvailable`, `compareAtPrice`, `details`, `sizeGuide` on variants/products when present); the adapter tolerates common aliases (`slug`, `name`, `image`, `{products: [...]}` envelopes, missing variants/SEO) and synthesizes a default variant like the demo catalog does. Reads are cached 60s and tagged (`products`/`pages`) for `revalidateTag`. Product images from the backend host are allowed in `next.config.ts` automatically. The backend must re-price and re-check stock server-side on `POST /orders` — the client only ever sends line references and contact/shipping fields, never prices.
 
 ### Backend options
 
@@ -152,10 +152,10 @@ Security headers, image formats and long-lived caching for `/images/*` are confi
 
 ## Demo scope and limitations
 
-- In demo mode (`DATA_SOURCE` unset/`demo`) the catalog, pages and menu are local fixtures in `lib/testData.ts`, read only through the demo adapter in `lib/data/demo.ts`; set `DATA_SOURCE=http` + `BACKEND_API_URL` for a real backend (see [Backend](#backend-connecting-a-real-backend)).
+- In demo mode (`DATA_SOURCE` unset/`demo`) the catalog, pages and menu are local fixtures in `lib/demo-data.ts`, read only through the demo adapter in `lib/data/demo-repository.ts`; set `DATA_SOURCE=http` + `BACKEND_API_URL` for a real backend (see [Backend](#backend-connecting-a-real-backend)).
 - Checkout submits through a Server Action to the data layer's `createOrder`. In demo mode that records nothing: no payment is processed and no order is persisted (the cart cookie is cleared). In `http` mode it POSTs to the backend's `/orders`.
 - The cart is stored in an `httpOnly`, `SameSite=Lax` cookie (30-day lifetime, `Secure` in production). Only line references are stored; prices and availability are always resolved on the server from the catalog.
-- Taxes default to a 20% rate in demo mode (`TAX_RATE` env override; backend `/tax-rate` in `http` mode) and apply to the discounted subtotal. Shipping costs are fixed demo values (`economy` `4.90`, `standard` `6.90`) unless the backend provides `/shipping-options`. Demo promo codes: `WELCOME10` (10% off) and `FASHION20` (20% off). Demo stock quantities live on variants in `lib/testData.ts` (one variant is low-stock at 3, one is sold out).
+- Taxes default to a 20% rate in demo mode (`TAX_RATE` env override; backend `/tax-rate` in `http` mode) and apply to the discounted subtotal. Shipping costs are fixed demo values (`economy` `4.90`, `standard` `6.90`) unless the backend provides `/shipping-options`. Demo promo codes: `WELCOME10` (10% off) and `FASHION20` (20% off). Demo stock quantities live on variants in `lib/demo-data.ts` (one variant is low-stock at 3, one is sold out).
 
 ## Scripts
 
@@ -177,7 +177,7 @@ Security headers, image formats and long-lived caching for `/images/*` are confi
 - **Next.js 16 Cache Components** are enabled. Do not call `new Date()` / `Date.now()` in Server Components rendered during prerendering without `"use cache"` (see `components/layout/footer.tsx`) or a Suspense boundary + `await io()`. Do not add `export const runtime = "edge"` to routes; Cache Components require the Node.js runtime.
 - **Instant navigations**: keep `await params` / `await searchParams` inside a `<Suspense>` boundary. Pass the promise down to an async child instead of awaiting at the top of a page (see `app/[page]/page.tsx`, `app/product/[handle]/page.tsx`, `app/search/page.tsx`).
 - **Cart logic** is pure and tested in `lib/cart.ts`. Cookie I/O and `updateTag(TAGS.cart)` live only in `components/cart/actions.ts`. Server actions validate their payload shape and never throw for user/input errors.
-- **Data layer**: import catalog/page/menu/shipping/order data from `@/lib/data` (server-only) in server components/actions — never from `lib/testData.ts` (fixtures, demo adapter + tests only) and never from Client Components. `DATA_SOURCE`/backend env vars are read only in `lib/data/config.ts`; backend tokens are never `NEXT_PUBLIC_`.
+- **Data layer**: import catalog/page/menu/shipping/order data from `@/lib/data` (server-only) in server components/actions — never from `lib/demo-data.ts` (fixtures, demo adapter + tests only) and never from Client Components. `DATA_SOURCE`/backend env vars are read only in `lib/data/config.ts`; backend tokens are never `NEXT_PUBLIC_`.
 - **Collections** are defined once in `lib/collections.ts`; update that file to add or rename a collection instead of editing routes and navigation separately.
 - **Tailwind CSS v4** has no `tailwind.config.js`; theme tokens and animations live in `app/globals.css` under `@theme`.
 - **TypeScript** is pinned to 5.9.x because `eslint-config-next@16` declares a peer range of `>=4.8.4 <6.1.0`.

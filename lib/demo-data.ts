@@ -231,7 +231,7 @@ export const pages: Array<Page & { path: string }> = [
       description:
         "Learn about Fashion Commerce, a modern demo storefront built with Next.js, React and Tailwind CSS.",
     },
-    body: "<p>Fashion Commerce is a modern demo storefront built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4.</p><p>It runs on a local demo catalog in <code>lib/testData.ts</code>, so no external service, database or API keys are required.</p><p>Highlights:</p><ul><li>Server Components and Suspense</li><li>Cache Components and Partial Prefetching</li><li>Cookie-backed cart with server-side price resolution</li><li>Server Actions for cart mutations</li><li>Dynamic Open Graph images and JSON-LD product schema</li><li>Sitemap, robots and responsive layouts</li><li>Automatic light/dark mode</li><li>Vitest and Testing Library test suite</li></ul>",
+    body: "<p>Fashion Commerce is a modern demo storefront built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4.</p><p>It runs on a local demo catalog in <code>lib/demo-data.ts</code>, so no external service, database or API keys are required.</p><p>Highlights:</p><ul><li>Server Components and Suspense</li><li>Cache Components and Partial Prefetching</li><li>Cookie-backed cart with server-side price resolution</li><li>Server Actions for cart mutations</li><li>Dynamic Open Graph images and JSON-LD product schema</li><li>Sitemap, robots and responsive layouts</li><li>Automatic light/dark mode</li><li>Vitest and Testing Library test suite</li></ul>",
     bodySummary:
       "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     createdAt: "2024-05-01T00:00:00.000Z",

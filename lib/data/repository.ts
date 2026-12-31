@@ -1,5 +1,6 @@
 import type { SortFilterItem } from "../constants";
-import { isVariantInStock, type CartLineCookie } from "../cart";
+import { isVariantInStock } from "../stock";
+import type { CartLineCookie } from "../cart";
 import type { Menu, PageWithPath, Product } from "../types";
 
 /**
@@ -10,9 +11,9 @@ import type { Menu, PageWithPath, Product } from "../types";
  * `lib/data` — never from a fixture file or a vendor SDK directly — so the
  * storage behind the shop can be swapped by changing configuration:
  *
- * - `lib/data/demo.ts` — the local demo catalog (`lib/testData.ts`).
- * - `lib/data/http.ts` — any backend speaking the REST contract documented
- *   in `lib/data/http.ts` / the README "Backend" section.
+ * - `lib/data/demo-repository.ts` — the local demo catalog (`lib/demo-data.ts`).
+ * - `lib/data/http-repository.ts` — any backend speaking the REST contract documented
+ *   in `lib/data/http-repository.ts` / the README "Backend" section.
  *
  * A future adapter (Shopify Storefront API, Prisma/Postgres, Supabase, …)
  * only has to implement this interface and be selected in `lib/data/index.ts`;

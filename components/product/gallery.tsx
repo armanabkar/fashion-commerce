@@ -6,7 +6,7 @@ import {
   ArrowRightIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { GridTileImage } from "@/components/grid/tile";
+import { GridTileImage } from "@/components/grid/grid-tile-image";
 import Image from "next/image";
 import { Fragment, useCallback, useEffect, useState } from "react";
 

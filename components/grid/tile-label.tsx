@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import Price from "./price";
+import Price from "../price";
 import { discountPercent } from "@/lib/utils";
 
 /**
@@ -23,9 +23,9 @@ import { discountPercent } from "@/lib/utils";
  * based on the props. The classes are defined in the `tailwind.config.js` file.
  *
  * @example
- * <Label title="Product Title" amount="19.99" currencyCode="USD" />
+ * <TileLabel title="Product Title" amount="19.99" currencyCode="USD" />
  */
-const Label = ({
+const TileLabel = ({
   title,
   amount,
   currencyCode,
@@ -75,4 +75,4 @@ const Label = ({
   );
 };
 
-export default Label;
+export default TileLabel;
