@@ -12,19 +12,23 @@ import type { Cart, CartItem, Money } from "./types";
  * Invariants:
  * - Quantities are positive integers, capped at MAX_CART_QUANTITY.
  * - A line id is `${handle}:${variantId}` (see lineId/parseLineId).
- * - buildCart re-resolves every line from lib/testData.ts, so a tampered
- *   cookie can never invent a price or a product.
+ * - Stored lines are de-duplicated by (handle, variantId); duplicate
+ *   entries are merged and capped instead of double-counting.
+ * - The cookie holds at most MAX_CART_LINES lines to stay well under the
+ *   browser's ~4 KB cookie limit.
+ * - buildCart re-resolves every line from lib/testData.ts and ignores
+ *   unavailable products/variants, so a tampered cookie can never invent
+ *   a price, a product, or an out-of-stock purchase.
  *
  * Cookie-backed cart storage.
  *
  * The store persists only line references ({ handle, variantId, quantity })
  * in a cookie; prices and product data are always re-resolved from the
- * catalog, so a tampered cookie can never invent prices. All functions
- * here are pure — reading/writing the cookie itself lives in the server
- * actions (`components/cart/actions.ts`) and server components.
+ * catalog, so a tampered cookie can never invent prices.
  */
 export const CART_COOKIE = "cart";
 export const MAX_CART_QUANTITY = 999;
+export const MAX_CART_LINES = 50;
 
 export type CartLineCookie = {
   handle: string;
@@ -49,24 +53,6 @@ const isCartLine = (value: unknown): value is CartLineCookie => {
   );
 };
 
-export const parseStoredCart = (
-  raw: string | undefined | null
-): StoredCart => {
-  if (!raw) return { lines: [] };
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    const lines = (parsed as StoredCart)?.lines;
-    if (!Array.isArray(lines)) return { lines: [] };
-    return { lines: lines.filter(isCartLine) };
-  } catch {
-    return { lines: [] };
-  }
-};
-
-export const serializeStoredCart = (cart: StoredCart): string =>
-  JSON.stringify(cart);
-
 export const lineId = (line: CartLineCookie): string =>
   `${line.handle}:${line.variantId}`;
 
@@ -81,6 +67,58 @@ export const parseLineId = (
   };
 };
 
+/**
+ * Filters invalid entries, merges duplicate lines (summing quantities up
+ * to MAX_CART_QUANTITY) and caps the number of lines. Used by both
+ * `parseStoredCart` and `buildCart` so invariants hold even when a caller
+ * passes raw/legacy arrays directly.
+ */
+const normalizeLines = (input: unknown): CartLineCookie[] => {
+  if (!Array.isArray(input)) return [];
+
+  const lines: CartLineCookie[] = [];
+  const indexByLineId = new Map<string, number>();
+
+  for (const value of input) {
+    if (!isCartLine(value)) continue;
+
+    const key = lineId(value);
+    const existingIndex = indexByLineId.get(key);
+
+    if (existingIndex === undefined) {
+      if (lines.length >= MAX_CART_LINES) continue;
+      indexByLineId.set(key, lines.length);
+      lines.push({ ...value });
+      continue;
+    }
+
+    const existing = lines[existingIndex];
+    if (existing) {
+      existing.quantity = Math.min(
+        existing.quantity + value.quantity,
+        MAX_CART_QUANTITY
+      );
+    }
+  }
+
+  return lines;
+};
+
+export const parseStoredCart = (raw: string | undefined | null): StoredCart => {
+  if (!raw) return { lines: [] };
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return { lines: [] };
+    return { lines: normalizeLines((parsed as Partial<StoredCart>).lines) };
+  } catch {
+    return { lines: [] };
+  }
+};
+
+export const serializeStoredCart = (cart: StoredCart): string =>
+  JSON.stringify(cart);
+
 export const addLine = (
   lines: CartLineCookie[],
   handle: string,
@@ -90,7 +128,14 @@ export const addLine = (
     (line) => line.handle === handle && line.variantId === variantId
   );
 
-  if (!existing) return [...lines, { handle, variantId, quantity: 1 }];
+  if (!existing) {
+    // Silently ignore new lines once the storage cap is reached; the
+    // existing cart stays valid and under the cookie size limit.
+    if (lines.length >= MAX_CART_LINES) return lines;
+    return [...lines, { handle, variantId, quantity: 1 }];
+  }
+
+  if (existing.quantity >= MAX_CART_QUANTITY) return lines;
 
   return lines.map((line) =>
     line === existing
@@ -132,11 +177,19 @@ export const setLineQuantity = (
   );
 };
 
-/** True when the catalog has a purchasable variant with this id. */
+/**
+ * True when the catalog has a purchasable variant with this id.
+ * Both the product and the variant must be availableForSale so sold-out
+ * items can neither be added to nor remain in the cart.
+ */
 export const findVariant = (handle: string, variantId: string) => {
   const product = getProductByHandle(handle);
-  const variant = product?.variants.find((item) => item.id === variantId);
-  return product && variant ? { product, variant } : undefined;
+  if (!product || !product.availableForSale) return undefined;
+
+  const variant = product.variants.find(
+    (item) => item.id === variantId && item.availableForSale
+  );
+  return variant ? { product, variant } : undefined;
 };
 
 const money = (amount: number, currencyCode: string): Money => ({
@@ -146,8 +199,9 @@ const money = (amount: number, currencyCode: string): Money => ({
 
 /**
  * Builds the storefront `Cart` shape from stored lines, skipping any
- * line whose product/variant no longer exists. Returns `undefined`
- * for an empty cart (the modal/checkout render their empty states).
+ * line whose product/variant no longer exists or is unavailable. Returns
+ * `undefined` for an empty cart (the modal/checkout render their empty
+ * states).
  */
 export const buildCart = (lines: CartLineCookie[]): Cart | undefined => {
   const items: CartItem[] = [];
@@ -155,14 +209,13 @@ export const buildCart = (lines: CartLineCookie[]): Cart | undefined => {
   let totalQuantity = 0;
   let currencyCode = "USD";
 
-  for (const line of lines) {
+  for (const line of normalizeLines(lines)) {
     const found = findVariant(line.handle, line.variantId);
-    if (!found || line.quantity < 1) continue;
+    if (!found) continue;
 
     const { product, variant } = found;
     currencyCode = variant.price.currencyCode;
-    const lineTotal =
-      Number.parseFloat(variant.price.amount) * line.quantity;
+    const lineTotal = Number.parseFloat(variant.price.amount) * line.quantity;
     subtotal += lineTotal;
     totalQuantity += line.quantity;
 

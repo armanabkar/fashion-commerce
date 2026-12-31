@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   CART_COOKIE,
+  MAX_CART_LINES,
   MAX_CART_QUANTITY,
   addLine,
   buildCart,
@@ -13,8 +14,13 @@ import {
   setLineQuantity,
   type CartLineCookie,
 } from "@/lib/cart";
+import { product as detailedProduct } from "@/lib/testData";
 
-const line = (handle: string, variantId: string, quantity = 1): CartLineCookie => ({
+const line = (
+  handle: string,
+  variantId: string,
+  quantity = 1
+): CartLineCookie => ({
   handle,
   variantId,
   quantity,
@@ -51,16 +57,41 @@ describe("parseStoredCart", () => {
     });
 
     expect(parseStoredCart(raw)).toEqual({
-      lines: [
-        line("Acme-Baby-Cap", "1", 2),
-        line("Acme-Mug", "default", 3),
-      ],
+      lines: [line("Acme-Baby-Cap", "1", 2), line("Acme-Mug", "default", 3)],
     });
   });
 
   it("round-trips through serializeStoredCart", () => {
     const cart = { lines: [line("Acme-Baby-Cap", "1", 4)] };
     expect(parseStoredCart(serializeStoredCart(cart))).toEqual(cart);
+  });
+
+  it("merges duplicate lines and caps the combined quantity", () => {
+    const raw = JSON.stringify({
+      lines: [
+        line("Acme-Baby-Cap", "1", 700),
+        line("Acme-Mug", "1", 2),
+        line("Acme-Baby-Cap", "1", 700),
+      ],
+    });
+
+    expect(parseStoredCart(raw)).toEqual({
+      lines: [
+        line("Acme-Baby-Cap", "1", MAX_CART_QUANTITY),
+        line("Acme-Mug", "1", 2),
+      ],
+    });
+  });
+
+  it("caps the number of stored lines", () => {
+    const raw = JSON.stringify({
+      lines: Array.from({ length: MAX_CART_LINES + 5 }, (_, index) =>
+        line(`handle-${index}`, "variant", 1)
+      ),
+    });
+
+    const parsed = parseStoredCart(raw);
+    expect(parsed.lines).toHaveLength(MAX_CART_LINES);
   });
 
   it("exposes a stable cookie name", () => {
@@ -116,15 +147,21 @@ describe("addLine", () => {
     expect(start[0]?.quantity).toBe(1);
     expect(next).not.toBe(start);
   });
+
+  it("returns the same array when the max quantity or max lines is reached", () => {
+    const maxedQuantity = [line("handle", "variant", MAX_CART_QUANTITY)];
+    expect(addLine(maxedQuantity, "handle", "variant")).toBe(maxedQuantity);
+
+    const maxedLines = Array.from({ length: MAX_CART_LINES }, (_, index) =>
+      line(`handle-${index}`, "variant", 1)
+    );
+    expect(addLine(maxedLines, "new-handle", "variant")).toBe(maxedLines);
+  });
 });
 
 describe("removeLine", () => {
   it("removes only the matching line", () => {
-    const lines = [
-      line("a", "1"),
-      line("a", "2"),
-      line("b", "1"),
-    ];
+    const lines = [line("a", "1"), line("a", "2"), line("b", "1")];
     expect(removeLine(lines, "a", "1")).toEqual([
       line("a", "2"),
       line("b", "1"),
@@ -154,9 +191,7 @@ describe("setLineQuantity", () => {
   it("ignores invalid quantities", () => {
     expect(setLineQuantity(lines, "a", "1", -1)).toBe(lines);
     expect(setLineQuantity(lines, "a", "1", 1.5)).toBe(lines);
-    expect(setLineQuantity(lines, "a", "1", MAX_CART_QUANTITY + 1)).toBe(
-      lines
-    );
+    expect(setLineQuantity(lines, "a", "1", MAX_CART_QUANTITY + 1)).toBe(lines);
   });
 });
 
@@ -173,8 +208,26 @@ describe("findVariant", () => {
   });
 
   it("finds the synthesized default variant for catalog products", () => {
-    const found = findVariant("Acme-Drawstring-TShirt", "Acme-Drawstring-TShirt--default");
+    const found = findVariant(
+      "Acme-Drawstring-TShirt",
+      "Acme-Drawstring-TShirt--default"
+    );
     expect(found?.variant.price.amount).toBe("20");
+  });
+
+  it("rejects out-of-stock variants", () => {
+    const variant = detailedProduct.variants[0]!;
+    const previous = variant.availableForSale;
+    variant.availableForSale = false;
+
+    try {
+      expect(findVariant(detailedProduct.handle, variant.id)).toBeUndefined();
+      expect(
+        buildCart([line(detailedProduct.handle, variant.id, 1)])
+      ).toBeUndefined();
+    } finally {
+      variant.availableForSale = previous;
+    }
   });
 });
 
@@ -211,5 +264,18 @@ describe("buildCart", () => {
       line("Acme-Baby-Cap-2", "Acme-Baby-Cap-2--default", 1),
     ]);
     expect(cart?.lines[0]?.merchandise.title).toBe("Default Title");
+  });
+
+  it("merges duplicate direct lines and ignores invalid quantities", () => {
+    const cart = buildCart([
+      line("Acme-Baby-Cap", "1", 2),
+      line("Acme-Baby-Cap", "1", 3),
+      line("Acme-Baby-Cap", "2", 1.5),
+      line("Acme-Baby-Cap", "3", 0),
+    ]);
+
+    expect(cart?.lines).toHaveLength(1);
+    expect(cart?.totalQuantity).toBe(5);
+    expect(cart?.cost.subtotalAmount.amount).toBe("50.00");
   });
 });

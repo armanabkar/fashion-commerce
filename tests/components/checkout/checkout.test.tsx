@@ -44,6 +44,11 @@ describe("CheckoutForm", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: /Standard/ }));
     expect(onShippingChange).toHaveBeenCalledWith("standard");
+
+    // Implicit form submission (Enter in a field) must not bypass canSubmit.
+    const form = screen.getByRole("button", { name: "Submit" }).closest("form");
+    fireEvent.submit(form as HTMLFormElement);
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it("shows a demo success toast on submit", () => {
@@ -91,18 +96,23 @@ describe("CheckoutItems", () => {
     ).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("shows the empty state when there is no cart", () => {
+  it("shows the empty state and no shipping charge when there is no cart", () => {
     const emptyCart: Cart = {
       ...cartItems,
       lines: [],
       totalQuantity: 0,
     };
-    render(<CheckoutItems cart={emptyCart} shippingCost={4.9} />);
+    const { container } = render(
+      <CheckoutItems cart={emptyCart} shippingCost={4.9} />
+    );
 
     expect(screen.getByText(/Your cart is empty/)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Continue shopping" })
     ).toHaveAttribute("href", "/");
+    // Shipping/total should be 0.00, not the economy shipping cost.
+    expect(container.textContent).not.toContain("4.90");
+    expect(container.textContent).toContain("0.00");
   });
 });
 

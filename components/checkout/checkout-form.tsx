@@ -35,9 +35,11 @@ export default function CheckoutForm({
       className="grid grid-cols-1 gap-4 text-sm md:grid-cols-4"
       onSubmit={(event) => {
         event.preventDefault();
+        // Pressing Enter in a text field can submit a form even when its
+        // disabled Submit button is not clicked, so guard here too.
+        if (!canSubmit) return;
         toast.success("Order placed — thank you!", {
-          description:
-            "This is a demo checkout, so no payment was processed.",
+          description: "This is a demo checkout, so no payment was processed.",
         });
       }}
     >
@@ -170,7 +172,7 @@ export default function CheckoutForm({
           id="specialInstructions"
           name="specialInstructions"
           rows={4}
-          className="mt-1 w-full rounded border border-neutral-200 bg-white p-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-blue-500"
+          className="mt-1 w-full rounded border border-neutral-200 bg-white p-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-hidden dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-blue-500"
           placeholder="Special Instructions (Optional)"
         />
       </div>
@@ -202,7 +204,7 @@ export default function CheckoutForm({
                     name="shippingMethod"
                     checked={isSelected}
                     onChange={() => onShippingChange(method.value)}
-                    className="mr-2 mt-1 h-4 w-4 border-neutral-300 bg-neutral-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-neutral-800 dark:bg-neutral-800"
+                    className="mt-1 mr-2 h-4 w-4 border-neutral-300 bg-neutral-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-neutral-800 dark:bg-neutral-800"
                   />
                   <span className="w-full text-sm font-medium text-neutral-900 dark:text-neutral-100">
                     {method.label} <br />
@@ -220,7 +222,7 @@ export default function CheckoutForm({
         </ul>
       </fieldset>
 
-      <div className="md:col-span-4 text-right">
+      <div className="text-right md:col-span-4">
         <p className="mt-8 text-sm font-medium text-neutral-500 dark:text-neutral-400">
           Secure Payment
         </p>

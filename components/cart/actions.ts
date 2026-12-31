@@ -55,12 +55,22 @@ async function writeCart(cart: StoredCart): Promise<void> {
 
 export async function addItem(
   _prevState: ActionMessage,
-  payload: {
-    variantId: string | undefined;
-    productHandle: string | undefined;
-  }
+  payload:
+    | {
+        variantId: string | undefined;
+        productHandle: string | undefined;
+      }
+    | null
+    | undefined
 ): Promise<ActionMessage> {
-  const { variantId, productHandle } = payload;
+  // Server actions are public POST endpoints: never assume the client sent
+  // the expected shape. Read fields defensively before touching cookies.
+  const variantId =
+    typeof payload?.variantId === "string" ? payload.variantId : undefined;
+  const productHandle =
+    typeof payload?.productHandle === "string"
+      ? payload.productHandle
+      : undefined;
 
   if (!variantId || !productHandle) {
     return "Please select an option before adding this item to your cart.";
@@ -86,7 +96,7 @@ export async function removeItem(
   _prevState: ActionMessage,
   lineId: string
 ): Promise<ActionMessage> {
-  const parsed = parseLineId(lineId);
+  const parsed = typeof lineId === "string" ? parseLineId(lineId) : undefined;
   if (!parsed) return "Error removing item from cart";
 
   try {
@@ -103,16 +113,22 @@ export async function removeItem(
 
 export async function updateItemQuantity(
   _prevState: ActionMessage,
-  payload: {
-    lineId: string;
-    quantity: number;
-  }
+  payload:
+    | {
+        lineId: string;
+        quantity: number;
+      }
+    | null
+    | undefined
 ): Promise<ActionMessage> {
-  const parsed = parseLineId(payload.lineId);
+  const lineId =
+    typeof payload?.lineId === "string" ? payload.lineId : undefined;
+  const parsed = lineId ? parseLineId(lineId) : undefined;
   if (!parsed) return "Error updating item quantity";
 
-  const { quantity } = payload;
+  const quantity = payload?.quantity;
   if (
+    typeof quantity !== "number" ||
     !Number.isInteger(quantity) ||
     quantity < 0 ||
     quantity > MAX_CART_QUANTITY

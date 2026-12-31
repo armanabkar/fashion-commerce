@@ -21,13 +21,21 @@ const Price = ({
   currencyCodeClassName?: string;
 } & ComponentProps<"span">) => {
   const parsedAmount = Number.parseFloat(amount);
-  const formattedAmount = Number.isNaN(parsedAmount)
-    ? amount
-    : new Intl.NumberFormat(undefined, {
+  let formattedAmount = amount;
+
+  if (!Number.isNaN(parsedAmount)) {
+    try {
+      formattedAmount = new Intl.NumberFormat(undefined, {
         style: "currency",
         currency: currencyCode,
         currencyDisplay: "narrowSymbol",
       }).format(parsedAmount);
+    } catch {
+      // Invalid/unsupported currency codes throw RangeError in Intl;
+      // fall back to the raw amount instead of crashing the whole view.
+      formattedAmount = amount;
+    }
+  }
 
   return (
     <span suppressHydrationWarning className={className} {...rest}>

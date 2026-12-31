@@ -227,11 +227,11 @@ export const pages: Array<Page & { path: string }> = [
     seo: {
       title: "About",
       description:
-        "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+        "Learn about Fashion Commerce, a modern demo storefront built with Next.js, React and Tailwind CSS.",
     },
-    body: "<p>This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront.</p><p>Support for real-world commerce features including:</p><ul><li>Out of stocks</li><li>Order history</li><li>Order status</li><li>Cross variant / option availability (aka. Amazon style)</li><li>Hidden products</li><li>Dynamically driven content and features via Shopify (ie. collections, menus, pages, etc.)</li><li>Seamless and secure checkout via Shopify Checkout</li><li>And more!</li></ul><p>This template also allows us to highlight newer Next.js features including:</p><ul><li>Next.js App Router</li><li>Optimized for SEO using Next.js's Metadata</li><li>React Server Components (RSCs) and Suspense</li><li>Server Actions for mutations</li><li>Edge runtime</li><li>New Next.js 13 fetching and caching paradigms</li><li>Dynamic OG images</li><li>Styling with Tailwind CSS</li><li>Automatic light/dark mode based on system settings</li><li>And more!</li></ul>",
+    body: "<p>Fashion Commerce is a modern demo storefront built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4.</p><p>It runs on a local demo catalog in <code>lib/testData.ts</code>, so no external service, database or API keys are required.</p><p>Highlights:</p><ul><li>Server Components and Suspense</li><li>Cache Components and Partial Prefetching</li><li>Cookie-backed cart with server-side price resolution</li><li>Server Actions for cart mutations</li><li>Dynamic Open Graph images and JSON-LD product schema</li><li>Sitemap, robots and responsive layouts</li><li>Automatic light/dark mode</li><li>Vitest and Testing Library test suite</li></ul>",
     bodySummary:
-      "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+      "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     createdAt: "2024-05-01T00:00:00.000Z",
     updatedAt: "2024-05-01T00:00:00.000Z",
   },
@@ -243,11 +243,11 @@ export const pages: Array<Page & { path: string }> = [
     seo: {
       title: "Terms & Conditions",
       description:
-        "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+        "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     },
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
-      "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+      "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     createdAt: "2024-05-01T00:00:00.000Z",
     updatedAt: "2024-05-01T00:00:00.000Z",
   },
@@ -259,11 +259,11 @@ export const pages: Array<Page & { path: string }> = [
     seo: {
       title: "Shipping & Return Policy",
       description:
-        "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+        "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     },
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
-      "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+      "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     createdAt: "2024-05-01T00:00:00.000Z",
     updatedAt: "2024-05-01T00:00:00.000Z",
   },
@@ -275,11 +275,11 @@ export const pages: Array<Page & { path: string }> = [
     seo: {
       title: "Privacy Policy",
       description:
-        "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+        "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     },
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
-      "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+      "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     createdAt: "2024-05-01T00:00:00.000Z",
     updatedAt: "2024-05-01T00:00:00.000Z",
   },
@@ -291,11 +291,11 @@ export const pages: Array<Page & { path: string }> = [
     seo: {
       title: "Frequently Asked Questions",
       description:
-        "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+        "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     },
     body: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Nam libero justo laoreet sit amet cursus sit. Dictumst quisque sagittis purus sit amet volutpat consequat. Egestas diam in arcu cursus euismod. Sed faucibus turpis in eu mi bibendum. Consectetur libero id faucibus nisl. Quisque id diam vel quam elementum. Eros donec ac odio tempor orci dapibus ultrices. Turpis tincidunt id aliquet risus. Pellentesque eu tincidunt tortor aliquam nulla facilisi cras fermentum odio.",
     bodySummary:
-      "This website is built with Next.js Commerce, which is a ecommerce template for creating a headless Shopify storefront. ",
+      "Fashion Commerce is a modern demo storefront built with Next.js, React and Tailwind CSS.",
     createdAt: "2024-05-01T00:00:00.000Z",
     updatedAt: "2024-05-01T00:00:00.000Z",
   },
@@ -461,19 +461,23 @@ export type FetchProductsOptions = {
 };
 
 /**
- * Returns demo-catalog products, optionally filtered by a search query
- * and sorted. Resolves immediately — the previous implementation slept
+ * Returns searchable demo-catalog products, optionally filtered by a search
+ * query and sorted. Resolves immediately — the previous implementation slept
  * for a hardcoded 3 seconds on every search/sitemap request.
+ *
+ * Uses `getAllProducts()` so search and collections include the featured
+ * homepage items and the detailed product fixture too (not just the base
+ * `products` array). Handles are de-duplicated by `getAllProducts`.
  *
  * `sortKey`: PRICE sorts by numeric price; CREATED_AT sorts by `updatedAt`.
  * `reverse` flips PRICE/CREATED_AT order; RELEVANCE and BEST_SELLING keep
- * catalog order. The exported `products` array is never mutated.
+ * catalog order. The exported catalog arrays are never mutated.
  */
 export const fetchProducts = async (
   options: FetchProductsOptions = {}
 ): Promise<Product[]> => {
   const { query, sortKey, reverse } = options;
-  let result = [...products];
+  let result = getAllProducts();
 
   if (query) {
     const needle = query.toLowerCase();

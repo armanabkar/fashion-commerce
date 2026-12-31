@@ -4,31 +4,16 @@ import { Suspense } from "react";
 import Grid from "@/components/grid";
 import ProductGridItems from "@/components/layout/product-grid-items";
 import { defaultSort, sorting } from "@/lib/constants";
+import {
+  getCollectionKeywords,
+  getCollectionSlugs,
+  getCollectionTitle,
+} from "@/lib/collections";
 import { fetchProducts } from "@/lib/testData";
 
-/**
- * Demo-catalog keyword mapping for each storefront collection. A product
- * belongs to a collection when its title or handle contains one of the
- * collection's keywords.
- */
-const COLLECTION_KEYWORDS: Record<string, string[]> = {
-  "t-shirts": ["t-shirt"],
-  pants: ["pants"],
-  bags: ["bag"],
-  kids: ["baby"],
-  hoodies: ["hoodie"],
-  jackets: ["jacket"],
-};
-
-const prettify = (slug: string) =>
-  slug
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-
-/** Pre-render a static shell for each known collection. */
+/** Pre-render a static shell for each known collection (see lib/collections.ts). */
 export function generateStaticParams() {
-  return Object.keys(COLLECTION_KEYWORDS).map((collection) => ({
+  return getCollectionSlugs().map((collection) => ({
     collection,
   }));
 }
@@ -37,11 +22,9 @@ export async function generateMetadata(props: {
   params: Promise<{ collection: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
+  const title = getCollectionTitle(params.collection);
 
-  // Object.hasOwn guards against prototype keys like "constructor".
-  if (!Object.hasOwn(COLLECTION_KEYWORDS, params.collection)) return notFound();
-
-  const title = prettify(params.collection);
+  if (!title) return notFound();
 
   return {
     title,
@@ -73,9 +56,8 @@ async function CollectionContent({
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { collection } = await params;
-  const keywords = Object.hasOwn(COLLECTION_KEYWORDS, collection)
-    ? COLLECTION_KEYWORDS[collection]
-    : undefined;
+  const keywords = getCollectionKeywords(collection);
+  const title = getCollectionTitle(collection) ?? collection;
 
   if (!keywords) return notFound();
 
@@ -93,7 +75,7 @@ async function CollectionContent({
 
   return (
     <section>
-      <h1 className="sr-only">{prettify(collection)}</h1>
+      <h1 className="sr-only">{title}</h1>
       {products.length === 0 ? (
         <p className="py-3 text-sm text-neutral-500 dark:text-neutral-400">
           No products found in this collection

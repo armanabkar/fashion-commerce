@@ -37,4 +37,15 @@ describe("baseUrl", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_URL", "preview.vercel.app");
     expect(await loadBaseUrl()).toBe("https://preview.vercel.app");
   });
+
+  it("treats whitespace-only env values as unset", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "   ");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_URL", "preview.vercel.app");
+    expect(await loadBaseUrl()).toBe("https://preview.vercel.app");
+
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "   ");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_URL", "  ");
+    vi.stubEnv("VERCEL_URL", "   ");
+    expect(await loadBaseUrl()).toBe("http://localhost:3000");
+  });
 });

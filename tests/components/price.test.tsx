@@ -61,4 +61,12 @@ describe("Price component", () => {
     const { getByText } = render(<Price amount="N/A" currencyCode={"USD"} />);
     expect(getByText(/N\/A/)).toBeInTheDocument();
   });
+
+  it("falls back to the raw amount for an invalid currency code", () => {
+    const { getByText } = render(
+      <Price amount="10.99" currencyCode="INVALID" />
+    );
+    expect(getByText("10.99")).toBeInTheDocument();
+    expect(getByText("INVALID")).toBeInTheDocument();
+  });
 });

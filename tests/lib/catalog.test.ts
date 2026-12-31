@@ -61,6 +61,13 @@ describe("catalog helpers", () => {
       );
     });
 
+    it("searches homepage and detailed fixtures, not just base products", async () => {
+      const result = await fetchProducts({ query: "drawstring" });
+      const handles = result.map((item) => item.handle);
+      expect(handles).toContain("Acme-Drawstring-TShirt");
+      expect(handles).toContain("Acme-Drawstring-Bag");
+    });
+
     it("sorts by price ascending and descending", async () => {
       const ascending = await fetchProducts({
         sortKey: "PRICE",
@@ -74,7 +81,9 @@ describe("catalog helpers", () => {
       const prices = (list: typeof ascending) =>
         list.map((item) => Number.parseFloat(item.price));
 
-      expect(prices(ascending)).toEqual([...prices(ascending)].sort((a, b) => a - b));
+      expect(prices(ascending)).toEqual(
+        [...prices(ascending)].sort((a, b) => a - b)
+      );
       expect(prices(descending)).toEqual(
         [...prices(descending)].sort((a, b) => b - a)
       );

@@ -37,9 +37,20 @@ describe("cart server actions", () => {
   });
 
   describe("addItem", () => {
-    it("rejects missing payload values", async () => {
+    it("rejects missing or malformed payload values", async () => {
       await expect(
         addItem(null, { variantId: undefined, productHandle: undefined })
+      ).resolves.toBe(
+        "Please select an option before adding this item to your cart."
+      );
+      await expect(addItem(null, undefined)).resolves.toBe(
+        "Please select an option before adding this item to your cart."
+      );
+      await expect(
+        addItem(null, {
+          variantId: 5,
+          productHandle: "Acme-Baby-Cap",
+        } as unknown as { variantId: string; productHandle: string })
       ).resolves.toBe(
         "Please select an option before adding this item to your cart."
       );
@@ -76,6 +87,12 @@ describe("cart server actions", () => {
       await expect(removeItem(null, "invalid")).resolves.toBe(
         "Error removing item from cart"
       );
+      await expect(
+        removeItem(null, undefined as unknown as string)
+      ).resolves.toBe("Error removing item from cart");
+      await expect(removeItem(null, 42 as unknown as string)).resolves.toBe(
+        "Error removing item from cart"
+      );
     });
 
     it("removes the matching line", async () => {
@@ -96,10 +113,16 @@ describe("cart server actions", () => {
       vi.mocked(updateTag).mockClear();
     });
 
-    it("rejects a malformed line id", async () => {
+    it("rejects a malformed line id or payload", async () => {
       await expect(
         updateItemQuantity(null, { lineId: "bad", quantity: 1 })
       ).resolves.toBe("Error updating item quantity");
+      await expect(updateItemQuantity(null, undefined)).resolves.toBe(
+        "Error updating item quantity"
+      );
+      await expect(updateItemQuantity(null, null)).resolves.toBe(
+        "Error updating item quantity"
+      );
     });
 
     it("rejects invalid quantities", async () => {
@@ -116,6 +139,12 @@ describe("cart server actions", () => {
         updateItemQuantity(null, {
           lineId: "Acme-Baby-Cap:1",
           quantity: 1.5,
+        })
+      ).resolves.toBe("Invalid quantity");
+      await expect(
+        updateItemQuantity(null, {
+          lineId: "Acme-Baby-Cap:1",
+          quantity: "1" as unknown as number,
         })
       ).resolves.toBe("Invalid quantity");
     });
@@ -137,4 +166,3 @@ describe("cart server actions", () => {
     });
   });
 });
-

@@ -1,19 +1,16 @@
 import clsx from "clsx";
 import { Suspense } from "react";
+import { collectionLinks } from "@/lib/collections";
 import FilterList from "./filter";
 
+/**
+ * Collection links are derived from `lib/collections.ts` so the sidebar
+ * can never point at a collection slug the route doesn't handle.
+ */
 function CollectionList() {
   return (
     <FilterList
-      list={[
-        { title: "All", path: "/search" },
-        { title: "T-Shirts", path: "/search/t-shirts" },
-        { title: "Pants", path: "/search/pants" },
-        { title: "Bags", path: "/search/bags" },
-        { title: "Kids", path: "/search/kids" },
-        { title: "Hoodies", path: "/search/hoodies" },
-        { title: "Jackets", path: "/search/jackets" },
-      ]}
+      list={[{ title: "All", path: "/search" }, ...collectionLinks()]}
       title="Collections"
     />
   );

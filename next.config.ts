@@ -37,11 +37,13 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Only allow optimized images from our own CDN host if remote product
+    // imagery is added later. "/**" matches nested paths, not just one segment.
     remotePatterns: [
       {
         protocol: "https",
         hostname: "pulver-blei.com",
-        pathname: "/*",
+        pathname: "/**",
       },
     ],
   },

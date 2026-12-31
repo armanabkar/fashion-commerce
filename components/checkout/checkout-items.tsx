@@ -24,7 +24,10 @@ export default function CheckoutItems({
   const subtotal = cart
     ? Number.parseFloat(cart.cost.subtotalAmount.amount)
     : 0;
-  const total = subtotal + shippingCost;
+  // Don't charge shipping for an empty cart (mobile summary shows total
+  // even while the order summary itself is collapsed).
+  const effectiveShippingCost = lines.length > 0 ? shippingCost : 0;
+  const total = subtotal + effectiveShippingCost;
   const currencyCode = cart?.cost.totalAmount.currencyCode ?? "USD";
 
   return (
@@ -98,7 +101,7 @@ export default function CheckoutItems({
                       </div>
 
                       <div className="flex flex-1 flex-col text-sm text-neutral-900 dark:text-neutral-100">
-                        <span className="font-medium leading-tight">
+                        <span className="leading-tight font-medium">
                           {item.merchandise.product.title}
                         </span>
                         {item.merchandise.title !== DEFAULT_OPTION && (
@@ -147,7 +150,7 @@ export default function CheckoutItems({
             <p className="text-neutral-500 dark:text-neutral-400">Shipping</p>
             <Price
               className="font-medium"
-              amount={shippingCost.toFixed(2)}
+              amount={effectiveShippingCost.toFixed(2)}
               currencyCode={currencyCode}
             />
           </div>

@@ -16,10 +16,26 @@ const normalizeBaseUrl = (url: string): string => {
   return `https://${trimmed}`;
 };
 
-const configuredBaseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  process.env.NEXT_PUBLIC_VERCEL_URL ||
-  process.env.VERCEL_URL;
+/**
+ * Picks the first environment variable that is non-empty after trimming.
+ * `NEXT_PUBLIC_SITE_URL="   "` should fall through to the Vercel fallback
+ * instead of turning into the invalid origin `https://`.
+ */
+const firstNonEmpty = (
+  ...values: Array<string | undefined>
+): string | undefined => {
+  for (const value of values) {
+    const trimmed = value?.trim();
+    if (trimmed) return trimmed;
+  }
+  return undefined;
+};
+
+const configuredBaseUrl = firstNonEmpty(
+  process.env.NEXT_PUBLIC_SITE_URL,
+  process.env.NEXT_PUBLIC_VERCEL_URL,
+  process.env.VERCEL_URL
+);
 
 export const baseUrl = configuredBaseUrl
   ? normalizeBaseUrl(configuredBaseUrl)
@@ -50,4 +66,3 @@ export const createUrl = (
 
   return `${pathname}${separator}${paramsString}`;
 };
-
