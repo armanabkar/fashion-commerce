@@ -137,6 +137,7 @@ describe("Cart", () => {
       checkoutUrl: "/checkout",
       cost: {
         subtotalAmount: { amount: "21.98", currencyCode: "USD" },
+        discountAmount: { amount: "0.00", currencyCode: "USD" },
         totalAmount: { amount: "23.98", currencyCode: "USD" },
         totalTaxAmount: { amount: "2.00", currencyCode: "USD" },
       },
@@ -259,7 +260,6 @@ describe("Page", () => {
   });
 });
 
-
 describe("MerchandiseSearchParams", () => {
   it("should be an object with string keys and values", () => {
     const merchandiseSearchParams: MerchandiseSearchParams = {
@@ -280,7 +280,6 @@ describe("MerchandiseSearchParams", () => {
     ).toBe(true);
   });
 });
-
 
 describe("Combination type", () => {
   it("should have an id property", () => {
@@ -304,4 +303,3 @@ describe("Combination type", () => {
     expect(combination).toHaveProperty("size");
   });
 });
-

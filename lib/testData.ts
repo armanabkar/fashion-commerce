@@ -43,6 +43,9 @@ export const products: Product[] = [
     featuredImage: "/images/5.webp",
     handle: "Acme-Hoodie",
     price: "50",
+    compareAtPrice: "65",
+    tags: ["bestseller"],
+    salesRank: 3,
     currencyCode: "USD",
     availableForSale: true,
     description: "",
@@ -50,7 +53,6 @@ export const products: Product[] = [
     images: [],
     options: [],
     variants: [],
-    tags: [],
     updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
@@ -346,6 +348,8 @@ export const product: Product = {
         },
       ],
       price: { amount: "10", currencyCode: "USD" },
+      compareAtPrice: { amount: "15", currencyCode: "USD" },
+      quantityAvailable: 10,
     },
     {
       id: "2",
@@ -362,11 +366,13 @@ export const product: Product = {
         },
       ],
       price: { amount: "10", currencyCode: "USD" },
+      compareAtPrice: { amount: "15", currencyCode: "USD" },
+      quantityAvailable: 3,
     },
     {
       id: "3",
       title: "",
-      availableForSale: true,
+      availableForSale: false,
       selectedOptions: [
         {
           name: "color",
@@ -378,6 +384,8 @@ export const product: Product = {
         },
       ],
       price: { amount: "10", currencyCode: "USD" },
+      compareAtPrice: { amount: "15", currencyCode: "USD" },
+      quantityAvailable: 0,
     },
     {
       id: "4",
@@ -394,9 +402,29 @@ export const product: Product = {
         },
       ],
       price: { amount: "10", currencyCode: "USD" },
+      quantityAvailable: 12,
     },
   ],
-  tags: [],
+  compareAtPrice: "15",
+  details: {
+    fabric: "100% organic cotton canvas with a brushed interior.",
+    care: "Machine wash cold with like colours. Do not tumble dry. Cool iron on reverse.",
+    shippingReturns:
+      "Free returns within 30 days. Economy shipping takes 5 to 8 business days; standard takes 3 to 4.",
+    fit: "True to size. Model is 178 cm and wears size M.",
+  },
+  sizeGuide: {
+    unit: "cm",
+    columns: ["Chest", "Waist", "Length"],
+    rows: [
+      { size: "S", Chest: "96", Waist: "81", Length: "64" },
+      { size: "M", Chest: "102", Waist: "87", Length: "66" },
+      { size: "L", Chest: "108", Waist: "93", Length: "68" },
+      { size: "XL", Chest: "114", Waist: "99", Length: "70" },
+    ],
+  },
+  tags: ["bestseller"],
+  salesRank: 1,
   updatedAt: "2024-05-01T00:00:00.000Z",
 };
 
@@ -407,6 +435,9 @@ export const homepageItems: Product[] = [
     featuredImage: "/images/7.webp",
     handle: "Acme-Drawstring-TShirt",
     price: "20",
+    compareAtPrice: "25",
+    tags: ["new"],
+    salesRank: 2,
     currencyCode: "USD",
     availableForSale: true,
     description: "",
@@ -414,7 +445,6 @@ export const homepageItems: Product[] = [
     images: [],
     options: [],
     variants: [],
-    tags: [],
     updatedAt: "2024-05-01T00:00:00.000Z",
     seo: { title: "", description: "" },
   },
@@ -424,6 +454,7 @@ export const homepageItems: Product[] = [
     featuredImage: "/images/3.webp",
     handle: "Acme-Drawstring-Bag",
     price: "12",
+    salesRank: 5,
     currencyCode: "USD",
     availableForSale: true,
     description: "",
@@ -441,6 +472,7 @@ export const homepageItems: Product[] = [
     featuredImage: "/images/4.webp",
     handle: "Acme-Cup",
     price: "15",
+    salesRank: 6,
     currencyCode: "USD",
     availableForSale: true,
     description: "",
@@ -544,6 +576,15 @@ export const getProductByHandle = (handle: string): Product | undefined => {
             availableForSale: found.availableForSale,
             selectedOptions: [{ name: "Title", value: DEFAULT_OPTION }],
             price: { amount: found.price, currencyCode: found.currencyCode },
+            ...(found.compareAtPrice
+              ? {
+                  compareAtPrice: {
+                    amount: found.compareAtPrice,
+                    currencyCode: found.currencyCode,
+                  },
+                }
+              : {}),
+            quantityAvailable: 25,
           },
         ],
   };

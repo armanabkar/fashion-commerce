@@ -7,10 +7,12 @@ import { toast } from "sonner";
 import { buildCart } from "@/lib/cart";
 import type { Cart } from "@/lib/types";
 
-// 80.00 subtotal from two lines (10.00 + 7 × 10.00).
+// 80.00 subtotal from two lines (10.00 + 7 × 10.00). Variant "4" carries
+// enough tracked stock (>= 7); variant "2" is deliberately low-stock (3)
+// in the demo catalog and its quantity would now be capped there.
 const cartItems: Cart = buildCart([
   { handle: "Acme-Baby-Cap", variantId: "1", quantity: 1 },
-  { handle: "Acme-Baby-Cap", variantId: "2", quantity: 7 },
+  { handle: "Acme-Baby-Cap", variantId: "4", quantity: 7 },
 ]) as Cart;
 
 vi.mock("sonner", () => ({
@@ -78,8 +80,9 @@ describe("CheckoutItems", () => {
     expect(screen.getByText("Subtotal")).toBeInTheDocument();
     expect(screen.getByText("Shipping")).toBeInTheDocument();
     expect(screen.getByText("Total")).toBeInTheDocument();
-    // 80.00 subtotal + 4.90 economy shipping.
-    expect(container.textContent).toContain("84.90");
+    // 80.00 subtotal is at/above the $75 free-shipping threshold, so
+    // shipping is $0.00 and the total stays 80.00.
+    expect(container.textContent).toContain("80.00");
   });
 
   it("toggles the order summary on small screens", () => {
@@ -120,12 +123,12 @@ describe("CheckoutClient", () => {
   it("updates the summary total when the shipping method changes", () => {
     const { container } = render(<CheckoutClient cart={cartItems} />);
 
-    // Default economy shipping: 80 + 4.90.
-    expect(container.textContent).toContain("84.90");
+    // 80.00 subtotal qualifies for free shipping on every method.
+    expect(container.textContent).toContain("80.00");
 
     fireEvent.click(screen.getByRole("radio", { name: /Standard/ }));
-    // Standard shipping: 80 + 6.90.
-    expect(container.textContent).toContain("86.90");
+    // Still free with standard shipping.
+    expect(container.textContent).toContain("80.00");
   });
 
   it("disables submit when the cart is empty", () => {

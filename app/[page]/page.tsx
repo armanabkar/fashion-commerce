@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Prose from "@/components/prose";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { pages } from "@/lib/testData";
+import { getPageByPath, getPages } from "@/lib/data";
 
 /**
  * Reading `params` at the top of a page would tie the shared App Shell to
@@ -11,7 +11,8 @@ import { pages } from "@/lib/testData";
  */
 
 /** Pre-render every static info page at build time. */
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const pages = await getPages();
   return pages.map((page) => ({ page: page.path }));
 }
 
@@ -19,7 +20,7 @@ export async function generateMetadata(props: {
   params: Promise<{ page: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const page = pages.find((page) => page.path === params.page);
+  const page = await getPageByPath(params.page);
   if (!page) return notFound();
 
   return {
@@ -46,13 +47,9 @@ function PageSkeleton() {
   );
 }
 
-async function PageContent({
-  params,
-}: {
-  params: Promise<{ page: string }>;
-}) {
+async function PageContent({ params }: { params: Promise<{ page: string }> }) {
   const { page: pagePath } = await params;
-  const page = pages.find(({ path }) => path === pagePath);
+  const page = await getPageByPath(pagePath);
 
   if (!page) return notFound();
 

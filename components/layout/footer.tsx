@@ -2,7 +2,8 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import FooterMenu from "./footer-menu";
 import LogoSquare from "../logo-square";
-import { menu } from "@/lib/testData";
+import { getMenu } from "@/lib/data";
+import NewsletterForm from "./newsletter-form";
 
 const { COMPANY_NAME, SITE_NAME, OWNER_NAME } = process.env;
 
@@ -17,6 +18,7 @@ async function getCopyrightYear(): Promise<number> {
 }
 
 export default async function Footer() {
+  const menu = await getMenu();
   const currentYear = await getCopyrightYear();
   const copyrightDate = 2024 + (currentYear > 2024 ? `-${currentYear}` : "");
   const copyrightName = COMPANY_NAME || SITE_NAME || "";
@@ -34,6 +36,9 @@ export default async function Footer() {
           </Link>
         </div>
         <FooterMenu menu={menu} />
+        <div className="md:ml-auto">
+          <NewsletterForm />
+        </div>
       </div>
       <div className="border-t border-neutral-200 py-6 text-sm dark:border-neutral-800">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-1 px-4 md:flex-row md:gap-0 md:px-4 min-[1320px]:px-0">

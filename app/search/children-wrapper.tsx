@@ -19,5 +19,7 @@ export default function ChildrenWrapper({
   children: React.ReactNode;
 }) {
   const searchParams = useSearchParams();
-  return <Fragment key={searchParams.get("q")}>{children}</Fragment>;
+  // Key on the full query string so facet/sort/page changes (not just `q`)
+  // also force the server-rendered results to refresh.
+  return <Fragment key={searchParams.toString()}>{children}</Fragment>;
 }

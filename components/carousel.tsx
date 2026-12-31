@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { GridTileImage } from "./grid/tile";
-import { products } from "@/lib/testData";
+import { getCarouselProducts } from "@/lib/data";
+import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
-export function Carousel() {
+export async function Carousel() {
+  const products = await getCarouselProducts();
   if (!products.length) return null;
 
   // Triplicated so the marquee animation (see globals.css
@@ -18,29 +21,34 @@ export function Carousel() {
           // and keyboard navigation.
           const isClone = i >= products.length;
           return (
-          <li
-            key={`${product.handle}-${i}`}
-            aria-hidden={isClone || undefined}
-            className="relative aspect-square h-[30vh] max-h-[275px] w-2/3 max-w-[475px] flex-none md:w-1/3"
-          >
-            <Link
-              href={`/product/${product.handle}`}
-              tabIndex={isClone ? -1 : undefined}
-              className="relative h-full w-full"
+            <li
+              key={`${product.handle}-${i}`}
+              aria-hidden={isClone || undefined}
+              className="relative aspect-square h-[30vh] max-h-[275px] w-2/3 max-w-[475px] flex-none md:w-1/3"
             >
-              <GridTileImage
-                alt={product.title}
-                label={{
-                  title: product.title,
-                  amount: product.price,
-                  currencyCode: product.currencyCode,
-                }}
-                src={product.featuredImage}
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              />
-            </Link>
-          </li>
+              <Link
+                href={`/product/${product.handle}`}
+                tabIndex={isClone ? -1 : undefined}
+                className="relative h-full w-full"
+              >
+                <GridTileImage
+                  alt={product.title}
+                  label={{
+                    title: product.title,
+                    amount: product.price,
+                    currencyCode: product.currencyCode,
+                    compareAtAmount: productCompareAtAmount(product),
+                    badge: productBadge(product),
+                  }}
+                  src={product.featuredImage}
+                  fill
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                />
+              </Link>
+              {!isClone ? (
+                <WishlistButton handle={product.handle} title={product.title} />
+              ) : null}
+            </li>
           );
         })}
       </ul>

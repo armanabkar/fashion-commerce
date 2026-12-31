@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import "./globals.css";
 import { baseUrl } from "@/lib/utils";
 import { WelcomeToast } from "@/components/welcome-toast";
+import Analytics from "@/components/analytics";
 import { Toaster } from "sonner";
 import type { Metadata, Viewport } from "next";
 
@@ -33,11 +34,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={GeistSans.variable}>
       <body className="bg-neutral-50 font-sans text-neutral-900 antialiased selection:bg-teal-300 dark:bg-neutral-900 dark:text-neutral-100 dark:selection:bg-pink-500 dark:selection:text-white">
@@ -45,6 +42,7 @@ export default function RootLayout({
         <main>{children}</main>
         <Toaster closeButton />
         <WelcomeToast />
+        <Analytics />
       </body>
     </html>
   );

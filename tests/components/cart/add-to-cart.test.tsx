@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import type { ProductVariant } from "@/lib/types";
@@ -103,6 +103,42 @@ describe("AddToCart", () => {
     ).toBeDisabled();
   });
 
+  it("steps quantity up to the selected variant's stock cap", () => {
+    search.params = new URLSearchParams({ color: "Black", size: "L" });
+    const stocked = [{ ...variants[0]!, quantityAvailable: 2 }, variants[1]!];
+    render(
+      <AddToCart
+        variants={stocked}
+        availableForSale
+        productHandle="Acme-Baby-Cap"
+      />
+    );
+    const input = screen.getByLabelText("Quantity");
+    expect(input).toHaveValue(1);
+    fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
+    expect(input).toHaveValue(2);
+    // At the stock cap the increase button disables.
+    expect(
+      screen.getByRole("button", { name: "Increase quantity" })
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Decrease quantity" }));
+    expect(input).toHaveValue(1);
+  });
+
+  it("treats a zero-stock selected variant as out of stock", () => {
+    search.params = new URLSearchParams({ color: "Black", size: "L" });
+    const soldOut = [{ ...variants[0]!, quantityAvailable: 0 }, variants[1]!];
+    render(
+      <AddToCart
+        variants={soldOut}
+        availableForSale
+        productHandle="Acme-Baby-Cap"
+      />
+    );
+    expect(screen.getByRole("button", { name: "Out of stock" })).toBeDisabled();
+    expect(screen.queryByLabelText("Quantity")).toBeNull();
+  });
+
   it("auto-selects a single variant without query params", () => {
     render(
       <AddToCart
@@ -112,8 +148,6 @@ describe("AddToCart", () => {
       />
     );
 
-    expect(
-      screen.getByRole("button", { name: "Add to cart" })
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Add to cart" })).toBeEnabled();
   });
 });

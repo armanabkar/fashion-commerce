@@ -2,6 +2,33 @@ import type { NextConfig } from "next";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/**
+ * If a backend is configured (DATA_SOURCE=http), allow `next/image` to
+ * optimize product imagery served from that exact host (e.g. a CMS media
+ * URL). Derived from BACKEND_API_URL at build/config load only — no
+ * wildcard hosts are opened up.
+ */
+const backendImagePatterns: Array<{
+  protocol: "http" | "https";
+  hostname: string;
+  pathname: string;
+}> = (() => {
+  try {
+    const url = process.env.BACKEND_API_URL || process.env.API_URL;
+    if (!url) return [];
+    const parsed = new URL(url);
+    return [
+      {
+        protocol: parsed.protocol === "http:" ? "http" : "https",
+        hostname: parsed.hostname,
+        pathname: "/**",
+      },
+    ];
+  } catch {
+    return [];
+  }
+})();
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -45,6 +72,9 @@ const nextConfig: NextConfig = {
         hostname: "pulver-blei.com",
         pathname: "/**",
       },
+      // Host-only pattern derived from BACKEND_API_URL (see top of file);
+      // empty when no backend is configured.
+      ...backendImagePatterns,
     ],
   },
   async redirects() {

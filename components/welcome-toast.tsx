@@ -25,7 +25,8 @@ export function WelcomeToast() {
       description: (
         <>
           A modern, high-performance ecommerce application built with Next.js,
-          designed for scalability, speed, and developer experience.
+          designed for scalability, speed, and developer experience. Use code{" "}
+          <strong>WELCOME10</strong> for 10% off your first order.
         </>
       ),
     });

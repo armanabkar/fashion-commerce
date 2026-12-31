@@ -17,6 +17,8 @@ export function GridTileImage({
     amount: string;
     currencyCode: string;
     position?: "bottom" | "center";
+    compareAtAmount?: string;
+    badge?: string;
   };
 } & ComponentProps<typeof Image>) {
   return (
@@ -44,12 +46,18 @@ export function GridTileImage({
           {...imageProps}
         />
       ) : null}
+      {label?.badge ? (
+        <span className="absolute left-3 top-3 z-30 rounded-full bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white dark:bg-white dark:text-neutral-900">
+          {label.badge}
+        </span>
+      ) : null}
       {label ? (
         <Label
           title={label.title}
           amount={label.amount}
           currencyCode={label.currencyCode}
           position={label.position}
+          compareAtAmount={label.compareAtAmount}
         />
       ) : null}
     </div>

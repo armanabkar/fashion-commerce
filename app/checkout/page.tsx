@@ -3,7 +3,8 @@ import CheckoutClient from "@/components/checkout/checkout-client";
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { CART_COOKIE, buildCart, parseStoredCart } from "@/lib/cart";
+import { CART_COOKIE, parseStoredCart } from "@/lib/cart";
+import { getShippingOptions, resolveCart } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -15,11 +16,12 @@ export const metadata: Metadata = {
 
 async function CheckoutContent() {
   const cookieStore = await cookies();
-  const cart = buildCart(
-    parseStoredCart(cookieStore.get(CART_COOKIE)?.value).lines
-  );
+  const [cart, shippingOptions] = await Promise.all([
+    resolveCart(parseStoredCart(cookieStore.get(CART_COOKIE)?.value)),
+    getShippingOptions(),
+  ]);
 
-  return <CheckoutClient cart={cart} />;
+  return <CheckoutClient cart={cart} shippingOptions={shippingOptions} />;
 }
 
 export default function Checkout() {

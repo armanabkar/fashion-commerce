@@ -6,19 +6,29 @@ import { Gallery } from "@/components/product/gallery";
 import { ProductDescription } from "@/components/product/product-description";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getAllProducts, getProductByHandle } from "@/lib/testData";
+import { getAllProducts, getProductByHandle } from "@/lib/data";
 import { HIDDEN_PRODUCT_TAG } from "@/lib/constants";
 import type { Product } from "@/lib/types";
+import {
+  productBadge,
+  productCompareAtAmount,
+  rankRelatedProducts,
+} from "@/lib/utils";
+import { COLLECTIONS } from "@/lib/collections";
+import Breadcrumbs from "@/components/layout/breadcrumbs";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
+import RecentlyViewed from "@/components/recently-viewed";
 
-export function generateStaticParams() {
-  return getAllProducts().map((product) => ({ handle: product.handle }));
+export async function generateStaticParams() {
+  const products = await getAllProducts();
+  return products.map((product) => ({ handle: product.handle }));
 }
 
 export async function generateMetadata(props: {
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const product = getProductByHandle(params.handle);
+  const product = await getProductByHandle(params.handle);
 
   if (!product) return notFound();
 
@@ -51,10 +61,7 @@ export async function generateMetadata(props: {
 
 function ProductSkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className="mx-auto max-w-screen-2xl px-4 lg:px-6"
-    >
+    <div aria-hidden="true" className="mx-auto max-w-screen-2xl px-4 lg:px-6">
       <div className="flex flex-col gap-8 rounded-lg border border-neutral-200 bg-white p-8 md:p-12 lg:flex-row dark:border-neutral-800 dark:bg-black">
         <div className="aspect-square w-full animate-pulse rounded-lg bg-neutral-100 lg:basis-4/6 dark:bg-neutral-800" />
         <div className="w-full space-y-4 lg:basis-2/6">
@@ -79,7 +86,7 @@ async function ProductContent({
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const product = getProductByHandle(handle);
+  const product = await getProductByHandle(handle);
 
   if (!product) return notFound();
 
@@ -122,6 +129,7 @@ async function ProductContent({
         }}
       />
       <div className="mx-auto max-w-screen-2xl px-4 lg:px-6">
+        <ProductBreadcrumb product={product} />
         <div className="flex flex-col rounded-lg border border-neutral-200 bg-white p-8 md:p-12 lg:flex-row lg:gap-8 dark:border-neutral-800 dark:bg-black">
           <div className="h-full w-full basis-full lg:basis-4/6">
             <Suspense
@@ -144,7 +152,8 @@ async function ProductContent({
             </Suspense>
           </div>
         </div>
-        <RelatedProducts currentHandle={product.handle} />
+        <RelatedProducts product={product} />
+        <RecentlyViewedProducts product={product} />
       </div>
       <Footer />
     </Suspense>
@@ -161,10 +170,32 @@ export default function ProductPage(props: {
   );
 }
 
-function RelatedProducts({ currentHandle }: { currentHandle: string }) {
-  const relatedProducts = getAllProducts().filter(
-    (item) => item.handle !== currentHandle
+function ProductBreadcrumb({ product }: { product: Product }) {
+  const collection = Object.entries(COLLECTIONS).find(([, value]) =>
+    value.keywords.some((keyword) =>
+      `${product.title} ${product.handle}`.toLowerCase().includes(keyword)
+    )
   );
+  return (
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "/" },
+        collection
+          ? { label: collection[1].title, href: `/search/${collection[0]}` }
+          : { label: "Shop", href: "/search" },
+        { label: product.title },
+      ]}
+    />
+  );
+}
+
+async function RecentlyViewedProducts({ product }: { product: Product }) {
+  const products = await getAllProducts();
+  return <RecentlyViewed products={products} recordHandle={product.handle} />;
+}
+
+async function RelatedProducts({ product }: { product: Product }) {
+  const relatedProducts = rankRelatedProducts(product, await getAllProducts());
 
   if (!relatedProducts.length) return null;
 
@@ -177,8 +208,9 @@ function RelatedProducts({ currentHandle }: { currentHandle: string }) {
         {relatedProducts.map((item: Product) => (
           <li
             key={item.handle}
-            className="aspect-square w-full flex-none min-[475px]:w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5"
+            className="relative aspect-square w-full flex-none min-[475px]:w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5"
           >
+            <WishlistButton handle={item.handle} title={item.title} />
             <Link
               className="relative h-full w-full"
               href={`/product/${item.handle}`}
@@ -189,6 +221,8 @@ function RelatedProducts({ currentHandle }: { currentHandle: string }) {
                   title: item.title,
                   amount: item.price,
                   currencyCode: item.currencyCode,
+                  compareAtAmount: productCompareAtAmount(item),
+                  badge: productBadge(item),
                 }}
                 src={item.featuredImage}
                 fill

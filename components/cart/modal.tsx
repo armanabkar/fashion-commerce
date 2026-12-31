@@ -2,13 +2,15 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
 import Price from "@/components/price";
-import { DEFAULT_OPTION } from "@/lib/constants";
+import { DEFAULT_OPTION, LOW_STOCK_THRESHOLD } from "@/lib/constants";
+import { freeShippingProgress } from "@/lib/utils";
 import type { Cart, MerchandiseSearchParams } from "@/lib/types";
 import { createUrl } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import CloseCart from "./close-cart";
+import PromoForm from "./promo-form";
 import { DeleteItemButton } from "./delete-item-button";
 import { EditItemQuantityButton } from "./edit-item-quantity-button";
 import OpenCart from "./open-cart";
@@ -64,7 +66,10 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
           >
             <Dialog.Panel className="fixed bottom-0 right-0 top-0 flex h-full w-full flex-col border-l border-neutral-200 bg-white/80 p-6 text-neutral-900 backdrop-blur-xl md:w-[390px] dark:border-neutral-800 dark:bg-neutral-950/80 dark:text-neutral-100">
               <div className="flex items-center justify-between">
-                <Dialog.Title as="p" className="text-lg font-semibold tracking-tight">
+                <Dialog.Title
+                  as="p"
+                  className="text-lg font-semibold tracking-tight"
+                >
                   My Cart
                 </Dialog.Title>
 
@@ -103,7 +108,7 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                       return (
                         <li
                           key={item.id}
-                                                        className="flex w-full flex-col border-b border-neutral-200 dark:border-neutral-800"
+                          className="flex w-full flex-col border-b border-neutral-200 dark:border-neutral-800"
                         >
                           <div className="relative flex w-full flex-row justify-between px-1 py-4">
                             <div className="absolute z-40 -mt-2 ml-[55px]">
@@ -133,6 +138,20 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                                     {item.merchandise.title}
                                   </p>
                                 ) : null}
+                                {(() => {
+                                  const qty =
+                                    item.merchandise.product.variants?.find(
+                                      (variant) =>
+                                        variant.id === item.merchandise.id
+                                    )?.quantityAvailable;
+                                  return qty !== undefined &&
+                                    qty > 0 &&
+                                    qty <= LOW_STOCK_THRESHOLD ? (
+                                    <p className="text-xs font-medium text-red-600">
+                                      Only {qty} left in stock
+                                    </p>
+                                  ) : null;
+                                })()}
                               </div>
                             </Link>
                             <div className="flex h-16 flex-col justify-between">
@@ -165,6 +184,47 @@ export default function CartModal({ cart }: { cart: Cart | undefined }) {
                     })}
                   </ul>
                   <div className="py-4 text-sm text-neutral-500 dark:text-neutral-400">
+                    {(() => {
+                      const progress = freeShippingProgress(
+                        cart.cost.subtotalAmount.amount,
+                        cart.cost.discountAmount.amount
+                      );
+                      return (
+                        <div className="mb-4">
+                          <p className="mb-1.5">
+                            {progress.qualified
+                              ? "You’ve unlocked free shipping!"
+                              : `$${progress.remaining.toFixed(2)} away from free shipping`}
+                          </p>
+                          <div
+                            className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
+                            role="progressbar"
+                            aria-valuenow={Math.round(progress.percent)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label="Progress to free shipping"
+                          >
+                            <div
+                              className="h-full rounded-full bg-green-600 transition-all"
+                              style={{ width: `${progress.percent}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
+                    <PromoForm promoCode={cart.promoCode} />
+                    {Number.parseFloat(cart.cost.discountAmount.amount) > 0 ? (
+                      <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 dark:border-neutral-800">
+                        <p>
+                          Discount{cart.promoCode ? ` (${cart.promoCode})` : ""}
+                        </p>
+                        <Price
+                          className="text-right text-sm font-semibold text-green-600"
+                          amount={`-${cart.cost.discountAmount.amount}`}
+                          currencyCode={cart.cost.discountAmount.currencyCode}
+                        />
+                      </div>
+                    ) : null}
                     <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 dark:border-neutral-800">
                       <p>Taxes</p>
                       <Price

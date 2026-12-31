@@ -3,7 +3,10 @@ import Price from "@/components/price";
 import Prose from "@/components/prose";
 import { Suspense } from "react";
 import { VariantSelector } from "./variant-selector";
+import { ProductPrice } from "./product-price";
 import { Product } from "@/lib/types";
+import { productCompareAtAmount } from "@/lib/utils";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 export function ProductDescription({ product }: { product: Product }) {
   const {
@@ -14,7 +17,20 @@ export function ProductDescription({ product }: { product: Product }) {
     options,
     variants,
     availableForSale,
+    details,
   } = product;
+
+  const detailSections = [
+    { title: "Details & fabric", body: details?.fabric },
+    { title: "Fit", body: details?.fit },
+    { title: "Care instructions", body: details?.care },
+    {
+      title: "Shipping & returns",
+      body:
+        details?.shippingReturns ??
+        "Free returns within 30 days. Economy shipping takes 5 to 8 business days; standard takes 3 to 4.",
+    },
+  ].filter((section) => section.body);
 
   return (
     <>
@@ -22,16 +38,45 @@ export function ProductDescription({ product }: { product: Product }) {
         <h1 className="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
           {title}
         </h1>
-        <div className="mr-auto w-auto rounded-full bg-blue-600 px-3 py-2 text-sm font-medium text-white">
-          <Price amount={price} currencyCode={currencyCode} />
-        </div>
+        <Suspense
+          fallback={
+            <div className="mr-auto w-auto rounded-full bg-blue-600 px-3 py-2 text-sm font-medium text-white">
+              <Price
+                amount={price}
+                currencyCode={currencyCode}
+                compareAtAmount={productCompareAtAmount(product)}
+              />
+            </div>
+          }
+        >
+          <ProductPrice product={product} />
+        </Suspense>
       </div>
       <Suspense fallback={null}>
-        <VariantSelector options={options} variants={variants} />
+        <VariantSelector
+          options={options}
+          variants={variants}
+          sizeGuide={product.sizeGuide}
+        />
       </Suspense>
 
       {descriptionHtml ? (
         <Prose className="mb-6" html={descriptionHtml} />
+      ) : null}
+
+      {detailSections.length ? (
+        <div className="mb-6 divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+          {detailSections.map((section) => (
+            <details key={section.title} className="px-4">
+              <summary className="cursor-pointer list-none py-3 text-sm font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
+                {section.title}
+              </summary>
+              <p className="pb-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                {section.body}
+              </p>
+            </details>
+          ))}
+        </div>
       ) : null}
 
       <Suspense
@@ -52,6 +97,11 @@ export function ProductDescription({ product }: { product: Product }) {
           productHandle={product.handle}
         />
       </Suspense>
+      <WishlistButton
+        handle={product.handle}
+        title={product.title}
+        variant="full"
+      />
     </>
   );
 }

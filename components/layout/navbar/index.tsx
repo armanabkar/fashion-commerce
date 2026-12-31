@@ -6,14 +6,20 @@ import { Suspense } from "react";
 import MobileMenu from "./mobile-menu";
 import Search, { SearchSkeleton } from "./search";
 import { Menu } from "@/lib/types";
+import { collectionLinks } from "@/lib/collections";
+import WishlistLink from "@/components/wishlist";
 const { HEADER } = process.env;
 
 export default function Navbar() {
+  // Derived from the collections source of truth (lib/collections.ts)
+  // so the header can never advertise a slug the routes don't handle.
   const menu: Menu[] = [
     { title: "All", path: "/search" },
-    { title: "T-Shirts", path: "/search/t-shirts" },
-    { title: "Pants", path: "/search/pants" },
+    ...collectionLinks(),
   ];
+  // Fullscreen header shows only the first 3 (All + first two
+  // collections); the mobile drawer keeps the full list.
+  const desktopMenu = menu.slice(0, 3);
 
   return (
     <nav
@@ -36,9 +42,9 @@ export default function Navbar() {
               {HEADER}
             </div>
           </Link>
-          {menu.length ? (
-            <ul className="hidden gap-6 text-sm font-medium md:flex md:items-center">
-              {menu.map((item: Menu) => (
+          {desktopMenu.length ? (
+            <ul className="hidden flex-wrap gap-x-4 gap-y-1 text-sm font-medium md:flex md:items-center">
+              {desktopMenu.map((item: Menu) => (
                 <li key={item.title}>
                   <Link
                     href={item.path}
@@ -56,7 +62,10 @@ export default function Navbar() {
             <Search />
           </Suspense>
         </div>
-        <div className="flex justify-end md:w-1/3">
+        <div className="flex items-center justify-end gap-1 md:w-1/3">
+          <Suspense fallback={null}>
+            <WishlistLink />
+          </Suspense>
           <Suspense fallback={<OpenCart />}>
             <Cart />
           </Suspense>

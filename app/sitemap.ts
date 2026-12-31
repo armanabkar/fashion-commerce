@@ -1,4 +1,4 @@
-import { getAllProducts, pages } from "@/lib/testData";
+import { getAllProducts, getPages } from "@/lib/data";
 import { baseUrl } from "@/lib/utils";
 import type { MetadataRoute } from "next";
 
@@ -14,8 +14,9 @@ const validLastModified = (value: string): Date => {
  * Uses the newest catalog `updatedAt` instead of `new Date()` so the
  * value is stable while prerendering under Cache Components.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const products = getAllProducts();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getAllProducts();
+  const pages = await getPages();
   const newest = [...products, ...pages]
     .map((item) => validLastModified(item.updatedAt).getTime())
     .reduce((latest, time) => Math.max(latest, time), 0);

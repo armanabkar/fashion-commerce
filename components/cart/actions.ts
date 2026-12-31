@@ -19,13 +19,16 @@ import {
   MAX_CART_QUANTITY,
   StoredCart,
   addLine,
-  findVariant,
+  normalizePromoCode,
   parseLineId,
   parseStoredCart,
   removeLine,
   serializeStoredCart,
   setLineQuantity,
+  stockLimit,
+  withPromoCode,
 } from "@/lib/cart";
+import { resolveVariant, validatePromoCode } from "@/lib/data";
 import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
 
@@ -59,6 +62,7 @@ export async function addItem(
     | {
         variantId: string | undefined;
         productHandle: string | undefined;
+        quantity?: number;
       }
     | null
     | undefined
@@ -71,19 +75,39 @@ export async function addItem(
     typeof payload?.productHandle === "string"
       ? payload.productHandle
       : undefined;
+  const quantity = payload?.quantity === undefined ? 1 : payload.quantity;
+  if (
+    typeof quantity !== "number" ||
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > MAX_CART_QUANTITY
+  ) {
+    return "Invalid quantity";
+  }
 
   if (!variantId || !productHandle) {
     return "Please select an option before adding this item to your cart.";
   }
 
-  if (!findVariant(productHandle, variantId)) {
+  const found = await resolveVariant(productHandle, variantId);
+  if (!found) {
     return "Error adding item to cart";
   }
 
   try {
     const cart = await readCart();
+    const limit = stockLimit(found.variant);
+    const existing = cart.lines.find(
+      (line) => line.handle === productHandle && line.variantId === variantId
+    );
+    if ((existing?.quantity ?? 0) + quantity > limit) {
+      return limit === MAX_CART_QUANTITY
+        ? "Quantity limit reached."
+        : `Only ${limit} available.`;
+    }
     await writeCart({
-      lines: addLine(cart.lines, productHandle, variantId),
+      ...cart,
+      lines: addLine(cart.lines, productHandle, variantId, quantity, limit),
     });
     return null;
   } catch (error) {
@@ -102,6 +126,7 @@ export async function removeItem(
   try {
     const cart = await readCart();
     await writeCart({
+      ...cart,
       lines: removeLine(cart.lines, parsed.handle, parsed.variantId),
     });
     return null;
@@ -138,17 +163,68 @@ export async function updateItemQuantity(
 
   try {
     const cart = await readCart();
+    // Quantity 0 (remove) never needs a stock check; increases are capped
+    // at the variant's tracked stock when the catalog provides it.
+    let limit = MAX_CART_QUANTITY;
+    if (quantity > 0) {
+      const found = await resolveVariant(parsed.handle, parsed.variantId);
+      if (!found) return "This item is no longer available.";
+      limit = stockLimit(found.variant);
+      if (quantity > limit) {
+        return limit === MAX_CART_QUANTITY
+          ? "Invalid quantity"
+          : `Only ${limit} available.`;
+      }
+    }
     await writeCart({
+      ...cart,
       lines: setLineQuantity(
         cart.lines,
         parsed.handle,
         parsed.variantId,
-        quantity
+        quantity,
+        limit
       ),
     });
     return null;
   } catch (error) {
     console.error("Failed to update item quantity:", error);
     return "Error updating item quantity";
+  }
+}
+
+/**
+ * Applies a promo code after validating it against the data layer.
+ * Only the canonical code is stored — the discount percent is re-resolved
+ * server-side on every cart read, so it cannot be tampered with.
+ */
+export async function applyPromoCode(
+  _prevState: ActionMessage,
+  code: string
+): Promise<ActionMessage> {
+  const normalized = normalizePromoCode(code);
+  if (!normalized) return "Enter a valid promo code.";
+
+  try {
+    const promo = await validatePromoCode(normalized);
+    if (!promo) return "That promo code is not valid.";
+
+    const cart = await readCart();
+    await writeCart(withPromoCode(cart, promo.code));
+    return null;
+  } catch (error) {
+    console.error("Failed to apply promo code:", error);
+    return "Error applying promo code.";
+  }
+}
+
+export async function removePromoCode(): Promise<ActionMessage> {
+  try {
+    const cart = await readCart();
+    await writeCart(withPromoCode(cart, undefined));
+    return null;
+  } catch (error) {
+    console.error("Failed to remove promo code:", error);
+    return "Error removing promo code.";
   }
 }

@@ -1,16 +1,26 @@
 "use client";
 
 import clsx from "clsx";
-import { Combination, ProductOption, ProductVariant } from "@/lib/types";
+import {
+  Combination,
+  ProductOption,
+  ProductVariant,
+  SizeGuide as SizeGuideData,
+} from "@/lib/types";
+import { DEFAULT_SIZE_GUIDE } from "@/lib/constants";
 import { createUrl } from "@/lib/utils";
+import { SizeGuide } from "./size-guide";
+import { Fragment } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export function VariantSelector({
   options,
   variants,
+  sizeGuide,
 }: {
   options: ProductOption[];
   variants: ProductVariant[];
+  sizeGuide?: SizeGuideData;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -28,7 +38,11 @@ export function VariantSelector({
 
   const variantCombinations: Combination[] = variants.map((variant) => ({
     id: variant.id,
-    availableForSale: variant.availableForSale,
+    // Sold out = not for sale, or tracked stock at zero.
+    availableForSale:
+      variant.availableForSale &&
+      (variant.quantityAvailable === undefined ||
+        variant.quantityAvailable > 0),
     ...variant.selectedOptions.reduce(
       (accumulator, option) => ({
         ...accumulator,
@@ -38,7 +52,9 @@ export function VariantSelector({
     ),
   }));
 
-  const optionNames = new Set(options.map((option) => option.name.toLowerCase()));
+  const optionNames = new Set(
+    options.map((option) => option.name.toLowerCase())
+  );
 
   /** A value is purchasable when some in-stock combination matches the
    *  current selection for every known option, with this value applied.
@@ -47,8 +63,7 @@ export function VariantSelector({
     variantCombinations.some((combination) => {
       if (!combination.availableForSale) return false;
       return [...candidateParams.entries()].every(
-        ([key, value]) =>
-          !optionNames.has(key) || combination[key] === value
+        ([key, value]) => !optionNames.has(key) || combination[key] === value
       );
     });
 
@@ -91,12 +106,19 @@ export function VariantSelector({
     });
 
     return (
-      <dl className="mb-6" key={option.id}>
-        <dt className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          {option.name}
-        </dt>
-        <dd className="flex flex-wrap gap-3">{optionValues}</dd>
-      </dl>
+      <Fragment key={option.id}>
+        <dl className="mb-6">
+          <dt className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+            {option.name}
+          </dt>
+          <dd className="flex flex-wrap gap-3">{optionValues}</dd>
+        </dl>
+        {optionNameLowerCase === "size" ? (
+          <div className="-mt-4 mb-6">
+            <SizeGuide guide={sizeGuide ?? DEFAULT_SIZE_GUIDE} />
+          </div>
+        ) : null}
+      </Fragment>
     );
   });
 }

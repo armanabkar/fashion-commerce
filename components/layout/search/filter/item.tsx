@@ -46,14 +46,12 @@ function SortFilterItem({ item }: { item: SortFilterItem }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const active = searchParams.get("sort") === item.slug;
-  const q = searchParams.get("q");
-  const href = createUrl(
-    pathname,
-    new URLSearchParams({
-      ...(q && { q }),
-      ...(item.slug && item.slug.length && { sort: item.slug }),
-    })
-  );
+  // Preserve q/facets across sort changes; reset pagination.
+  const params = new URLSearchParams(searchParams.toString());
+  params.delete("page");
+  if (item.slug) params.set("sort", item.slug);
+  else params.delete("sort");
+  const href = createUrl(pathname, params);
 
   const className = clsx(
     "w-full text-sm text-neutral-600 transition-colors hover:text-neutral-900 hover:underline hover:underline-offset-4 dark:text-neutral-400 dark:hover:text-neutral-100",

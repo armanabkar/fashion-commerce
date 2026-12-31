@@ -10,6 +10,9 @@ import Link from "next/link";
 import { DeleteItemButton } from "@/components/cart/delete-item-button";
 import { EditItemQuantityButton } from "@/components/cart/edit-item-quantity-button";
 import type { Cart, MerchandiseSearchParams } from "@/lib/types";
+import PromoForm from "@/components/cart/promo-form";
+import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
+import { freeShippingProgress } from "@/lib/utils";
 
 export default function CheckoutItems({
   cart,
@@ -24,10 +27,20 @@ export default function CheckoutItems({
   const subtotal = cart
     ? Number.parseFloat(cart.cost.subtotalAmount.amount)
     : 0;
+  const discount = cart
+    ? Number.parseFloat(cart.cost.discountAmount.amount)
+    : 0;
+  const tax = cart ? Number.parseFloat(cart.cost.totalTaxAmount.amount) : 0;
   // Don't charge shipping for an empty cart (mobile summary shows total
-  // even while the order summary itself is collapsed).
-  const effectiveShippingCost = lines.length > 0 ? shippingCost : 0;
-  const total = subtotal + effectiveShippingCost;
+  // even while the order summary itself is collapsed). Orders at/above
+  // the free-shipping threshold ship free regardless of method.
+  const freeShipping = freeShippingProgress(
+    cart?.cost.subtotalAmount.amount ?? "0",
+    cart?.cost.discountAmount.amount
+  ).qualified;
+  const effectiveShippingCost =
+    lines.length > 0 && !freeShipping ? shippingCost : 0;
+  const total = subtotal - discount + effectiveShippingCost + tax;
   const currencyCode = cart?.cost.totalAmount.currencyCode ?? "USD";
 
   return (
@@ -109,6 +122,18 @@ export default function CheckoutItems({
                             {item.merchandise.title}
                           </p>
                         )}
+                        {(() => {
+                          const qty = item.merchandise.product.variants?.find(
+                            (variant) => variant.id === item.merchandise.id
+                          )?.quantityAvailable;
+                          return qty !== undefined &&
+                            qty > 0 &&
+                            qty <= LOW_STOCK_THRESHOLD ? (
+                            <p className="text-xs font-medium text-red-600">
+                              Only {qty} left in stock
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                     </Link>
                     <div className="flex h-16 flex-col justify-between">
@@ -137,6 +162,11 @@ export default function CheckoutItems({
           </ul>
         )}
 
+        {lines.length > 0 ? (
+          <div className="pt-4">
+            <PromoForm promoCode={cart?.promoCode} />
+          </div>
+        ) : null}
         <div className="text-sm text-neutral-900 dark:text-neutral-100">
           <div className="flex items-center justify-between py-2 pt-8">
             <p className="text-neutral-500 dark:text-neutral-400">Subtotal</p>
@@ -146,11 +176,31 @@ export default function CheckoutItems({
               currencyCode={currencyCode}
             />
           </div>
+          {discount > 0 ? (
+            <div className="flex items-center justify-between py-2">
+              <p className="text-neutral-500 dark:text-neutral-400">
+                Discount{cart?.promoCode ? ` (${cart.promoCode})` : ""}
+              </p>
+              <Price
+                className="font-medium text-green-600"
+                amount={`-${discount.toFixed(2)}`}
+                currencyCode={currencyCode}
+              />
+            </div>
+          ) : null}
           <div className="flex items-center justify-between py-2">
             <p className="text-neutral-500 dark:text-neutral-400">Shipping</p>
             <Price
               className="font-medium"
               amount={effectiveShippingCost.toFixed(2)}
+              currencyCode={currencyCode}
+            />
+          </div>
+          <div className="flex items-center justify-between py-2">
+            <p className="text-neutral-500 dark:text-neutral-400">Taxes</p>
+            <Price
+              className="font-medium"
+              amount={tax.toFixed(2)}
               currencyCode={currencyCode}
             />
           </div>

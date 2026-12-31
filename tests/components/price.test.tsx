@@ -62,6 +62,22 @@ describe("Price component", () => {
     expect(getByText(/N\/A/)).toBeInTheDocument();
   });
 
+  it("strikes through a higher compare-at amount (sale pricing)", () => {
+    const { container, getByText } = render(
+      <Price amount="10.00" compareAtAmount="15.00" currencyCode="USD" />
+    );
+    expect(getByText("$10.00")).toBeInTheDocument();
+    const struck = container.querySelector("s");
+    expect(struck).toHaveTextContent("$15.00");
+  });
+
+  it("ignores a compare-at amount that is not a real discount", () => {
+    const { container } = render(
+      <Price amount="10.00" compareAtAmount="9.00" currencyCode="USD" />
+    );
+    expect(container.querySelector("s")).toBeNull();
+  });
+
   it("falls back to the raw amount for an invalid currency code", () => {
     const { getByText } = render(
       <Price amount="10.99" currencyCode="INVALID" />

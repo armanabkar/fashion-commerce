@@ -1,34 +1,58 @@
 "use client";
 
 import { toast } from "sonner";
+import type {
+  CreateOrderInput,
+  ShippingOptionInfo,
+} from "@/lib/data/repository";
 
 export const SHIPPING_COSTS = {
   economy: 4.9,
   standard: 6.9,
 } as const;
 
-export type ShippingOption = keyof typeof SHIPPING_COSTS;
+/** Shipping method id (e.g. "economy"). Ids come from the data layer. */
+export type ShippingOption = string;
+
+export const DEFAULT_SHIPPING_OPTIONS: ShippingOptionInfo[] = [
+  {
+    id: "economy",
+    label: "Economy",
+    eta: "5 to 8 business days",
+    cost: SHIPPING_COSTS.economy,
+  },
+  {
+    id: "standard",
+    label: "Standard",
+    eta: "3 to 4 business days",
+    cost: SHIPPING_COSTS.standard,
+  },
+];
+
+export type PlaceOrderHandler = (
+  input: Omit<CreateOrderInput, "lines">
+) => Promise<{ ok: true; demo?: boolean } | { ok: false; message: string }>;
 
 const inputClasses =
   "mt-1 h-10 w-full rounded border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-blue-500";
-
-const SHIPPING_METHODS: Array<{
-  value: ShippingOption;
-  label: string;
-  eta: string;
-}> = [
-  { value: "economy", label: "Economy", eta: "5 to 8 business days" },
-  { value: "standard", label: "Standard", eta: "3 to 4 business days" },
-];
 
 export default function CheckoutForm({
   shippingOption,
   onShippingChange,
   canSubmit = true,
+  shippingOptions = DEFAULT_SHIPPING_OPTIONS,
+  onPlaceOrder,
 }: {
   shippingOption: ShippingOption;
   onShippingChange: (value: ShippingOption) => void;
   canSubmit?: boolean;
+  /** Options from the data layer; demo/local defaults when omitted. */
+  shippingOptions?: ShippingOptionInfo[];
+  /**
+   * Server round-trip supplied by CheckoutClient. When omitted (tests,
+   * previews) submitting keeps the original demo behaviour: a toast only.
+   */
+  onPlaceOrder?: PlaceOrderHandler;
 }) {
   return (
     <form
@@ -38,9 +62,45 @@ export default function CheckoutForm({
         // Pressing Enter in a text field can submit a form even when its
         // disabled Submit button is not clicked, so guard here too.
         if (!canSubmit) return;
-        toast.success("Order placed — thank you!", {
-          description: "This is a demo checkout, so no payment was processed.",
-        });
+        if (!onPlaceOrder) {
+          toast.success("Order placed — thank you!", {
+            description:
+              "This is a demo checkout, so no payment was processed.",
+          });
+          return;
+        }
+        const data = new FormData(event.currentTarget);
+        const field = (name: string) => String(data.get(name) ?? "").trim();
+        void onPlaceOrder({
+          customer: {
+            email: field("email"),
+            phone: field("phone") || undefined,
+          },
+          shippingAddress: {
+            firstName: field("firstName"),
+            lastName: field("lastName"),
+            address: field("address"),
+            city: field("city"),
+            state: field("state") || undefined,
+            zipCode: field("zipCode"),
+            specialInstructions: field("specialInstructions") || undefined,
+          },
+          shippingOption,
+        })
+          .then((result) => {
+            if (result.ok) {
+              toast.success("Order placed — thank you!", {
+                description: result.demo
+                  ? "This is a demo checkout, so no payment was processed."
+                  : "Your order has been placed.",
+              });
+            } else {
+              toast.error(result.message);
+            }
+          })
+          .catch(() => {
+            toast.error("Error placing your order. Please try again.");
+          });
       }}
     >
       <h2 className="text-lg font-semibold tracking-tight md:col-span-4">
@@ -182,11 +242,11 @@ export default function CheckoutForm({
           Shipping Method
         </legend>
         <ul className="rounded border border-neutral-200 bg-white text-sm font-medium text-neutral-900 md:col-span-4 dark:border-neutral-800 dark:bg-black dark:text-neutral-100">
-          {SHIPPING_METHODS.map((method) => {
-            const isSelected = shippingOption === method.value;
+          {shippingOptions.map((method) => {
+            const isSelected = shippingOption === method.id;
             return (
               <li
-                key={method.value}
+                key={method.id}
                 className={`w-full p-4 ${
                   isSelected
                     ? "rounded outline-2 outline-blue-600"
@@ -194,16 +254,16 @@ export default function CheckoutForm({
                 }`}
               >
                 <label
-                  htmlFor={`shipping-${method.value}`}
+                  htmlFor={`shipping-${method.id}`}
                   className="flex items-start"
                 >
                   <input
-                    id={`shipping-${method.value}`}
+                    id={`shipping-${method.id}`}
                     type="radio"
-                    value={method.value}
+                    value={method.id}
                     name="shippingMethod"
                     checked={isSelected}
-                    onChange={() => onShippingChange(method.value)}
+                    onChange={() => onShippingChange(method.id)}
                     className="mt-1 mr-2 h-4 w-4 border-neutral-300 bg-neutral-100 text-blue-600 focus:ring-2 focus:ring-blue-500 dark:border-neutral-800 dark:bg-neutral-800"
                   />
                   <span className="w-full text-sm font-medium text-neutral-900 dark:text-neutral-100">
@@ -213,7 +273,7 @@ export default function CheckoutForm({
                     </span>
                   </span>
                   <span className="font-semibold">
-                    ${SHIPPING_COSTS[method.value].toFixed(2)}
+                    ${method.cost.toFixed(2)}
                   </span>
                 </label>
               </li>

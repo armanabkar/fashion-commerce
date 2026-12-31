@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import Price from "./price";
+import { discountPercent } from "@/lib/utils";
 
 /**
  * A label component that displays a title and price.
@@ -29,12 +30,16 @@ const Label = ({
   amount,
   currencyCode,
   position = "bottom",
+  compareAtAmount,
 }: {
   title: string;
   amount: string;
   currencyCode: string;
   position?: "bottom" | "center";
+  /** Pre-discount price; shows a “-20%” badge when it is a real sale price. */
+  compareAtAmount?: string;
 }) => {
+  const percentOff = discountPercent(amount, compareAtAmount);
   const containerClasses = clsx(
     "absolute bottom-0 left-0 flex w-full px-4 pb-4 @container/label",
     {
@@ -53,10 +58,16 @@ const Label = ({
         <h3 className="mr-4 flex-grow pl-2 line-clamp-2 text-xs font-semibold leading-tight tracking-tight">
           {title}
         </h3>
+        {percentOff ? (
+          <span className="mr-1 flex-none rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            -{percentOff}%
+          </span>
+        ) : null}
         <Price
           className="flex-none rounded-full bg-blue-600 p-2 text-white"
           amount={amount}
           currencyCode={currencyCode}
+          compareAtAmount={compareAtAmount}
           currencyCodeClassName="hidden @[275px]/label:inline"
         />
       </div>

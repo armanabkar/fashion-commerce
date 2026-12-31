@@ -1,5 +1,5 @@
 import OpengraphImage from "@/components/opengraph-image";
-import { pages } from "@/lib/testData";
+import { getPageByPath } from "@/lib/data";
 import { notFound } from "next/navigation";
 
 export const alt = "Page preview image";
@@ -10,7 +10,7 @@ export default async function OpengraphImageGenerator({
   params: Promise<{ page: string }>;
 }) {
   const { page } = await params;
-  const pageData = pages.find((item) => item.path === page);
+  const pageData = await getPageByPath(page);
 
   if (!pageData) {
     return notFound();

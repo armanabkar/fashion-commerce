@@ -8,17 +8,34 @@ import type { ComponentProps } from "react";
  * including paragraphs and buttons, without causing invalid HTML nesting.
  * Extra props (e.g. `id`, `aria-label`) are forwarded to the span element.
  */
+const formatMoney = (value: string, currencyCode: string): string => {
+  const parsed = Number.parseFloat(value);
+  if (Number.isNaN(parsed)) return value;
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: currencyCode,
+      currencyDisplay: "narrowSymbol",
+    }).format(parsed);
+  } catch {
+    return value;
+  }
+};
+
 const Price = ({
   amount,
   className,
   currencyCode = "USD",
   currencyCodeClassName,
+  compareAtAmount,
   ...rest
 }: {
   amount: string;
   className?: string;
   currencyCode?: string;
   currencyCodeClassName?: string;
+  /** When higher than `amount`, rendered struck-through before it (sale). */
+  compareAtAmount?: string;
 } & ComponentProps<"span">) => {
   const parsedAmount = Number.parseFloat(amount);
   let formattedAmount = amount;
@@ -37,8 +54,20 @@ const Price = ({
     }
   }
 
+  const compareAt =
+    compareAtAmount &&
+    Number.parseFloat(compareAtAmount) > parsedAmount &&
+    !Number.isNaN(parsedAmount)
+      ? compareAtAmount
+      : undefined;
+
   return (
     <span suppressHydrationWarning className={className} {...rest}>
+      {compareAt ? (
+        <s className="mr-1.5 font-normal opacity-60">
+          {formatMoney(compareAt, currencyCode)}
+        </s>
+      ) : null}
       {formattedAmount}
       <span className={clsx("ml-1 inline", currencyCodeClassName)}>
         {currencyCode}

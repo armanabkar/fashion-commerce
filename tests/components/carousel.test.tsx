@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { Carousel } from "@/components/carousel";
 
-// Mock test data
-vi.mock("@/lib/testData", () => ({
-  products: [
+// Mock the data layer (components no longer read fixtures directly)
+vi.mock("@/lib/data", () => ({
+  getCarouselProducts: async () => [
     {
       id: "1",
       handle: "product-1",
@@ -72,12 +72,14 @@ describe("Carousel Component", () => {
     render(await Carousel());
 
     // Clones are aria-hidden, so only the first copy is exposed to a11y.
-    expect(
-      screen.getByRole("link", { name: /Product 1/i })
-    ).toHaveAttribute("href", "/product/product-1");
-    expect(
-      screen.getByRole("link", { name: /Product 2/i })
-    ).toHaveAttribute("href", "/product/product-2");
+    expect(screen.getByRole("link", { name: /Product 1/i })).toHaveAttribute(
+      "href",
+      "/product/product-1"
+    );
+    expect(screen.getByRole("link", { name: /Product 2/i })).toHaveAttribute(
+      "href",
+      "/product/product-2"
+    );
   });
 
   it("hides clone slides from assistive tech and keyboard focus", async () => {

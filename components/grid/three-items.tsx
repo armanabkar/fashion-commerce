@@ -1,7 +1,9 @@
 import { GridTileImage } from "./tile";
 import Link from "next/link";
 import { Product } from "@/lib/types";
-import { homepageItems } from "@/lib/testData";
+import { getHomepageItems } from "@/lib/data";
+import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 function ThreeItemGridItem({
   item,
@@ -19,11 +21,11 @@ function ThreeItemGridItem({
 
   return (
     <div
-      className={
+      className={`relative ${
         size === "full"
           ? "md:col-span-4 md:row-span-2"
           : "md:col-span-2 md:row-span-1"
-      }
+      }`}
     >
       <Link
         className="relative block aspect-square h-full w-full"
@@ -42,14 +44,18 @@ function ThreeItemGridItem({
             title: item.title,
             amount: item.price,
             currencyCode: item.currencyCode,
+            compareAtAmount: productCompareAtAmount(item),
+            badge: productBadge(item),
           }}
         />
       </Link>
+      <WishlistButton handle={item.handle} title={item.title} />
     </div>
   );
 }
 
 export async function ThreeItemGrid() {
+  const homepageItems = await getHomepageItems();
   const [primaryProduct, secondaryProduct, tertiaryProduct] = homepageItems;
 
   if (!primaryProduct || !secondaryProduct || !tertiaryProduct) return null;

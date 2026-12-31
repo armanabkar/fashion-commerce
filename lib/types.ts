@@ -7,13 +7,34 @@ export type Product = {
   descriptionHtml: string;
   options: ProductOption[];
   price: string;
+  /** Pre-discount price for sale display, when this product is on sale. */
+  compareAtPrice?: string;
   featuredImage: string;
   images: { url: string; altText: string }[];
   variants: ProductVariant[];
   currencyCode: string;
   tags: string[];
+  /** Lower = more popular; drives the BEST_SELLING ("Trending") sort. */
+  salesRank?: number;
   updatedAt: string;
   seo: SEO;
+  /** Fabric/care/shipping copy shown in product-page accordions. */
+  details?: ProductDetails;
+  /** Size chart shown in the size-guide modal. */
+  sizeGuide?: SizeGuide;
+};
+
+export type ProductDetails = {
+  fabric?: string;
+  care?: string;
+  shippingReturns?: string;
+  fit?: string;
+};
+
+export type SizeGuide = {
+  unit?: string;
+  columns: string[];
+  rows: Array<{ size: string; [measurement: string]: string }>;
 };
 
 export type SEO = {
@@ -36,6 +57,13 @@ export type ProductVariant = {
     value: string;
   }[];
   price: Money;
+  /** Pre-discount price when this variant is on sale. */
+  compareAtPrice?: Money;
+  /**
+   * Units in stock. Undefined means the backend does not track stock for
+   * this variant (then only `availableForSale` gates purchasability).
+   */
+  quantityAvailable?: number;
 };
 
 export type Menu = {
@@ -46,8 +74,12 @@ export type Menu = {
 export type Cart = {
   id: string;
   checkoutUrl: string;
+  /** Canonical (upper-case) applied promo code, when one is active. */
+  promoCode?: string;
   cost: {
     subtotalAmount: Money;
+    /** Discount from `promoCode`; zero when no promo is applied. */
+    discountAmount: Money;
     totalAmount: Money;
     totalTaxAmount: Money;
   };
@@ -87,6 +119,13 @@ export type Page = {
   createdAt: string;
   updatedAt: string;
 };
+
+/**
+ * A CMS/backend page as routed by `app/[page]`: `path` is the URL segment
+ * (for the demo catalog it mirrors `handle`). The data layer
+ * (`lib/data/repository.ts`) always returns pages in this shape.
+ */
+export type PageWithPath = Page & { path: string };
 
 export type MerchandiseSearchParams = {
   [key: string]: string;

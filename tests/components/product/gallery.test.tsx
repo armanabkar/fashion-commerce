@@ -94,6 +94,26 @@ describe("Gallery", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
+  it("navigates with the arrow keys", () => {
+    const { container } = render(<Gallery images={images} />);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(mainImage(container)).toHaveAttribute("src", "/images/1-2.webp");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight" }); // clamped at the end
+    expect(mainImage(container)).toHaveAttribute("src", "/images/1-3.webp");
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(mainImage(container)).toHaveAttribute("src", "/images/1-2.webp");
+  });
+
+  it("opens the zoom lightbox from the main image and closes it", async () => {
+    render(<Gallery images={images} />);
+    fireEvent.click(screen.getByRole("button", { name: /Zoom image 1/ }));
+    expect(
+      await screen.findByRole("button", { name: "Close zoom" })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close zoom" }));
+  });
+
   it("renders nothing for an empty image list", () => {
     const { container } = render(<Gallery images={[]} />);
     expect(container.querySelector("img")).toBeNull();

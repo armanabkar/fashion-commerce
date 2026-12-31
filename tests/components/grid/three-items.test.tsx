@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { ThreeItemGrid } from "@/components/grid/three-items";
 
-// Mock `homepageItems` data
-vi.mock("@/lib/testData", () => ({
-  homepageItems: [
+// Mock the data layer (components no longer read fixtures directly)
+vi.mock("@/lib/data", () => ({
+  getHomepageItems: async () => [
     {
       id: "1",
       handle: "primary-product",

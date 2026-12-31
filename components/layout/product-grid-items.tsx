@@ -1,6 +1,8 @@
 import { GridTileImage } from "@/components/grid/tile";
 import Link from "next/link";
 import { Product } from "@/lib/types";
+import { productBadge, productCompareAtAmount } from "@/lib/utils";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 
 export default function ProductGridItems({
   products,
@@ -10,7 +12,11 @@ export default function ProductGridItems({
   return (
     <>
       {products.map((product) => (
-        <li key={product.handle} className="aspect-square transition-opacity animate-fadeIn">
+        <li
+          key={product.handle}
+          className="relative aspect-square transition-opacity animate-fadeIn"
+        >
+          <WishlistButton handle={product.handle} title={product.title} />
           <Link
             className="relative inline-block h-full w-full"
             href={`/product/${product.handle}`}
@@ -21,6 +27,8 @@ export default function ProductGridItems({
                 title: product.title,
                 amount: product.price,
                 currencyCode: product.currencyCode,
+                compareAtAmount: productCompareAtAmount(product),
+                badge: productBadge(product),
               }}
               src={product.featuredImage}
               fill
